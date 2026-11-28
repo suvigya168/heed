@@ -1,0 +1,27 @@
+services:
+  heed:
+    build: .
+    image: heed:local
+    ports:
+      - "8080:8080"
+    environment:
+      # All optional. Without them Heed runs in demo OTP mode ("key not set").
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      SMS_API_KEY: ${SMS_API_KEY:-}
+    volumes:
+      - heed-data:/data
+    restart: unless-stopped
+    healthcheck:
+      # The slim image has no curl, so the check uses Node's built-in fetch.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  heed-data:
