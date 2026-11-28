@@ -19,7 +19,7 @@ export default function Button({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold disabled:cursor-not-allowed ${styles[variant]} ${className}`}
       {...rest}
     >
       {icon}

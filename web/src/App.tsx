@@ -44,11 +44,22 @@ function SignedOutOnly({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Re-keys on each path so the screen-enter CSS animation plays on every screen change. */
+function ScreenTransition({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="screen-enter flex flex-1 flex-col">
+      {children}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
+          <ScreenTransition>
           <Routes>
             <Route path="/" element={<SignedOutOnly><GetStarted /></SignedOutOnly>} />
             <Route path="/setup/permissions" element={<Permissions />} />
@@ -59,6 +70,7 @@ export default function App() {
             <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </ScreenTransition>
         </Gate>
       </div>
     </AuthProvider>
