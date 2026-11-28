@@ -1,9 +1,12 @@
 import { Mic, Settings as SettingsIcon, UserPlus, Users } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, type Contact } from "../api/client";
+import { api, type Contact, type Reminder } from "../api/client";
+import BottomBar from "../components/BottomBar";
+import Button from "../components/Button";
 import Logo from "../components/Logo";
 import { Avatar, DemoBadge } from "../components/ui";
+import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
 
 function greeting(hour: number): string {
@@ -12,27 +15,45 @@ function greeting(hour: number): string {
   return "Good evening";
 }
 
-/**
- * Home for a signed-in user. New Reminder and the bottom bar arrive in later
- * milestones; no button is shown until it works.
- */
 export default function Home() {
   const navigate = useNavigate();
   const user = useAuth().user!;
   const firstName = (user.displayName ?? "").split(/\s+/)[0];
   const [contacts, setContacts] = useState<Contact[] | null>(null);
   const [contactsError, setContactsError] = useState(false);
+  const [upcoming, setUpcoming] = useState<Reminder[] | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [now, setNow] = useState(Date.now());
+
+  const loadUpcoming = useCallback(() => {
+    api<{ reminders: Reminder[]; serverNow: number }>("/reminders?role=sent&status=Scheduled")
+      .then((r) => {
+        setOffset(Date.now() - r.serverNow);
+        setUpcoming(r.reminders.filter((x) => x.scheduledAt > r.serverNow).sort((a, b) => a.scheduledAt - b.scheduledAt));
+      })
+      .catch(() => setUpcoming([]));
+  }, []);
 
   useEffect(() => {
     api<{ contacts: Contact[] }>("/contacts")
       .then((r) => setContacts(r.contacts))
       .catch(() => setContactsError(true));
-  }, []);
+    loadUpcoming();
+    const es = new EventSource("/api/events");
+    es.addEventListener("reminder.updated", loadUpcoming);
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      es.close();
+      clearInterval(t);
+    };
+  }, [loadUpcoming]);
 
   const onHeed = contacts?.filter((c) => c.onHeed) ?? [];
+  const serverNow = now - offset;
+  const shownUpcoming = (upcoming ?? []).filter((r) => r.scheduledAt > serverNow);
 
   return (
-    <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
+    <main className="flex flex-1 flex-col px-6 pt-6">
       <header className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-1">
@@ -63,6 +84,39 @@ export default function Home() {
         <br />
         {firstName}.
       </h1>
+
+      <Button className="mt-5 w-full" onClick={() => navigate("/new?listen=1")} icon={<Mic className="h-5 w-5" />}>
+        New Reminder
+      </Button>
+
+      <section className="mt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-bold">Upcoming{upcoming ? ` (${shownUpcoming.length})` : ""}</h2>
+          <button type="button" onClick={() => navigate("/history")} className="rounded-full px-2 py-1 text-sm font-semibold text-orange-dark hover:bg-peach/40">
+            See all
+          </button>
+        </div>
+        {!upcoming ? (
+          <p className="text-sm text-muted">Loading…</p>
+        ) : shownUpcoming.length === 0 ? (
+          <p className="text-sm text-muted">Nothing scheduled. Tap New Reminder and say who and when.</p>
+        ) : (
+          <ul className="space-y-2">
+            {shownUpcoming.slice(0, 3).map((r) => (
+              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+                <Mic className="h-5 w-5 shrink-0 text-orange" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{r.title}</p>
+                  <p className="truncate text-xs text-muted">
+                    To {r.recipient.displayName} · {formatWhen(r.scheduledAt)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-semibold text-orange-dark">{countdown(r.scheduledAt - serverNow)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="mt-6">
         <div className="mb-2 flex items-center justify-between">
@@ -101,13 +155,8 @@ export default function Home() {
         )}
       </section>
 
-      <section className="flex flex-1 flex-col items-center justify-center py-8 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-peach">
-          <Mic className="h-9 w-9 text-orange" />
-        </div>
-        <h2 className="mt-5 text-xl font-bold">No reminders yet</h2>
-        <p className="mt-2 max-w-xs text-muted">Record a voice reminder to get started.</p>
-      </section>
+      <div className="flex-1" />
+      <BottomBar />
     </main>
   );
 }

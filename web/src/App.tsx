@@ -7,6 +7,8 @@ import AudioLab from "./screens/AudioLab";
 import DeliveryLab from "./screens/DeliveryLab";
 import Contacts from "./screens/Contacts";
 import GetStarted from "./screens/GetStarted";
+import History from "./screens/History";
+import NewReminder from "./screens/NewReminder";
 import Home from "./screens/Home";
 import Otp from "./screens/Otp";
 import Permissions from "./screens/Permissions";
@@ -74,6 +76,8 @@ export default function App() {
             <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
             <Route path="/contacts" element={<RequireUser><Contacts /></RequireUser>} />
             <Route path="/contacts/add" element={<RequireUser><AddContact /></RequireUser>} />
+            <Route path="/new" element={<RequireUser><NewReminder /></RequireUser>} />
+            <Route path="/history" element={<RequireUser><History /></RequireUser>} />
             <Route path="/lab/audio" element={<RequireUser><AudioLab /></RequireUser>} />
             <Route path="/lab/delivery" element={<RequireUser><DeliveryLab /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />
