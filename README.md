@@ -180,4 +180,4 @@ heed/
 
 ## Team
 
-<team name and members>
+Team OOPS!
