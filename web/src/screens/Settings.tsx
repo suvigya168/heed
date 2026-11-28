@@ -105,6 +105,17 @@ export default function Settings() {
           <span className="block text-sm text-muted">Record and play back without changing any reminder.</span>
         </span>
       </button>
+      <button
+        type="button"
+        onClick={() => navigate("/lab/delivery")}
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
+      >
+        <FlaskConical className="h-5 w-5 text-muted" />
+        <span>
+          <span className="block font-semibold">Delivery test page</span>
+          <span className="block text-sm text-muted">Live events, incoming queue and raw attempt actions.</span>
+        </span>
+      </button>
 
       <div className="flex-1" />
 

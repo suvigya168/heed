@@ -3,7 +3,9 @@ import path from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import type { AppContext } from "./context.js";
 import { HttpError } from "./lib/http.js";
+import { attemptRoutes, incomingRoutes } from "./routes/attempts.js";
 import { authRoutes } from "./routes/auth.js";
+import { eventRoutes } from "./routes/events.js";
 import { contactRoutes, userRoutes } from "./routes/contacts.js";
 import { meRoutes } from "./routes/me.js";
 import { reminderRoutes } from "./routes/reminders.js";
@@ -24,6 +26,9 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/contacts", contactRoutes(ctx));
   app.use("/api/users", userRoutes(ctx));
   app.use("/api/reminders", reminderRoutes(ctx));
+  app.use("/api/attempts", attemptRoutes(ctx));
+  app.use("/api/incoming", incomingRoutes(ctx));
+  app.use("/api/events", eventRoutes(ctx));
 
   // Unknown API routes get a JSON 404, never the web app's HTML.
   app.use("/api", (_req, res) => {

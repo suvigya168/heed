@@ -4,6 +4,7 @@ import Button from "./components/Button";
 import { ErrorNote, Spinner } from "./components/ui";
 import AddContact from "./screens/AddContact";
 import AudioLab from "./screens/AudioLab";
+import DeliveryLab from "./screens/DeliveryLab";
 import Contacts from "./screens/Contacts";
 import GetStarted from "./screens/GetStarted";
 import Home from "./screens/Home";
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/contacts" element={<RequireUser><Contacts /></RequireUser>} />
             <Route path="/contacts/add" element={<RequireUser><AddContact /></RequireUser>} />
             <Route path="/lab/audio" element={<RequireUser><AudioLab /></RequireUser>} />
+            <Route path="/lab/delivery" element={<RequireUser><DeliveryLab /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </ScreenTransition>

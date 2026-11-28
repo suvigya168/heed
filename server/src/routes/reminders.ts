@@ -10,6 +10,7 @@ import { MAX_AUDIO_BYTES, MAX_DURATION_MS, MIN_DURATION_MS, contentMatchesMime, 
 import { HttpError, parseBody, route } from "../lib/http.js";
 import { getReminderFor, listRemindersFor, toReminderView, type ReminderStatus } from "../repos/reminders.js";
 import { safeJoin } from "../services/accounts.js";
+import { broadcastReminder, startNewAttempt } from "../services/delivery.js";
 
 /** Server-side floor so a slow upload can't schedule into the past. The UI enforces 10 s. */
 export const MIN_LEAD_MS = 5_000;
@@ -155,8 +156,9 @@ export function reminderRoutes(ctx: AppContext): Router {
           }
           throw err;
         }
-        const row = getReminderFor(ctx.db, me.id, id)!;
-        res.status(201).json({ reminder: toReminderView(ctx.db, me.id, row, true) });
+        const row = getReminderFor(ctx.db, me.id, id, ctx.now())!;
+        broadcastReminder(ctx, id); // the sender's other open devices; the recipient only once it is due
+        res.status(201).json({ reminder: toReminderView(ctx.db, me.id, row, true), serverNow: ctx.now() });
       } finally {
         if (tmp && fs.existsSync(tmp)) fs.rmSync(tmp, { force: true });
       }
@@ -168,7 +170,7 @@ export function reminderRoutes(ctx: AppContext): Router {
     route((req, res) => {
       const role = req.query.role === "sent" || req.query.role === "received" ? req.query.role : undefined;
       const status = STATUSES.includes(req.query.status as ReminderStatus) ? (req.query.status as ReminderStatus) : undefined;
-      const rows = listRemindersFor(ctx.db, req.user!.id, { role, status });
+      const rows = listRemindersFor(ctx.db, req.user!.id, ctx.now(), { role, status });
       res.json({ reminders: rows.map((row) => toReminderView(ctx.db, req.user!.id, row)), serverNow: ctx.now() });
     }),
   );
@@ -176,9 +178,35 @@ export function reminderRoutes(ctx: AppContext): Router {
   r.get(
     "/:id",
     route((req, res) => {
-      const row = getReminderFor(ctx.db, req.user!.id, String(req.params.id));
+      const row = getReminderFor(ctx.db, req.user!.id, String(req.params.id), ctx.now());
       if (!row) throw new HttpError(404, "not_found", "Reminder not found.");
       res.json({ reminder: toReminderView(ctx.db, req.user!.id, row, true), serverNow: ctx.now() });
+    }),
+  );
+
+  /** Ring again: sender only (anyone else gets 404). New attempt on the same reminder and audio. */
+  r.post(
+    "/:id/retry",
+    route((req, res) => {
+      const me = req.user!;
+      const row = getReminderFor(ctx.db, me.id, String(req.params.id), ctx.now());
+      if (!row || row.senderId !== me.id) throw new HttpError(404, "not_found", "Reminder not found.");
+      const attemptId = startNewAttempt(ctx, row.id, "sender");
+      const fresh = getReminderFor(ctx.db, me.id, row.id, ctx.now())!;
+      res.status(201).json({ attemptId, reminder: toReminderView(ctx.db, me.id, fresh, true), serverNow: ctx.now() });
+    }),
+  );
+
+  /** Listen from Pending: recipient only, for Missed or Interrupted. Starts a recipient-initiated attempt (no ring, no timeout). */
+  r.post(
+    "/:id/listen",
+    route((req, res) => {
+      const me = req.user!;
+      const row = getReminderFor(ctx.db, me.id, String(req.params.id), ctx.now());
+      if (!row || row.recipientId !== me.id) throw new HttpError(404, "not_found", "Reminder not found.");
+      const attemptId = startNewAttempt(ctx, row.id, "recipient");
+      const fresh = getReminderFor(ctx.db, me.id, row.id, ctx.now())!;
+      res.status(201).json({ attemptId, reminder: toReminderView(ctx.db, me.id, fresh, true), serverNow: ctx.now() });
     }),
   );
 
@@ -190,7 +218,7 @@ export function reminderRoutes(ctx: AppContext): Router {
   r.get(
     "/:id/audio",
     route((req, res) => {
-      const row = getReminderFor(ctx.db, req.user!.id, String(req.params.id));
+      const row = getReminderFor(ctx.db, req.user!.id, String(req.params.id), ctx.now());
       if (!row) throw new HttpError(404, "not_found", "Reminder not found.");
       const file = safeJoin(ctx.dirs.audio, row.audioPath);
       let size: number;

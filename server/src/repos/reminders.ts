@@ -35,17 +35,19 @@ export interface AttemptRow {
 
 /**
  * The single authorisation gate for reminders: returns the row only when the
- * user is its sender or recipient. Everyone else gets undefined (callers send 404).
+ * user is its sender, or its recipient once it is due (a recipient never sees
+ * a reminder before its time). Everyone else gets undefined (callers send 404).
  */
-export function getReminderFor(db: DB, userId: string, id: string): ReminderRow | undefined {
-  return db.prepare("SELECT * FROM reminders WHERE id = ? AND (senderId = ? OR recipientId = ?)").get(id, userId, userId) as
-    | ReminderRow
-    | undefined;
+export function getReminderFor(db: DB, userId: string, id: string, now: number): ReminderRow | undefined {
+  return db
+    .prepare("SELECT * FROM reminders WHERE id = ? AND (senderId = ? OR (recipientId = ? AND scheduledAt <= ?))")
+    .get(id, userId, userId, now) as ReminderRow | undefined;
 }
 
 export function listRemindersFor(
   db: DB,
   userId: string,
+  now: number,
   opts: { role?: "sent" | "received"; status?: ReminderStatus },
 ): ReminderRow[] {
   const where: string[] = [];
@@ -54,11 +56,11 @@ export function listRemindersFor(
     where.push("senderId = ?");
     args.push(userId);
   } else if (opts.role === "received") {
-    where.push("recipientId = ?");
-    args.push(userId);
+    where.push("recipientId = ? AND scheduledAt <= ?");
+    args.push(userId, now);
   } else {
-    where.push("(senderId = ? OR recipientId = ?)");
-    args.push(userId, userId);
+    where.push("(senderId = ? OR (recipientId = ? AND scheduledAt <= ?))");
+    args.push(userId, userId, now);
   }
   if (opts.status) {
     where.push("status = ?");

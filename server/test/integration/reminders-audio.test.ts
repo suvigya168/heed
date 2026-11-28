@@ -134,6 +134,16 @@ describe("audio streaming", () => {
   beforeEach(async () => {
     audio = webm(10_000);
     id = (await upload(a, {}, audio)).body.reminder.id;
+    s.clock.advance(60 * 60 * 1000); // now due, so the recipient may see it
+  });
+
+  it("hides a reminder (and its audio) from the recipient until it is due", async () => {
+    const later = (await upload(a, { scheduledAt: s.clock.t + 10 * 60 * 1000 })).body.reminder.id;
+    expect((await request(s.app).get(`/api/reminders/${later}`).set("Cookie", b)).status).toBe(404);
+    expect((await request(s.app).get(`/api/reminders/${later}/audio`).set("Cookie", b)).status).toBe(404);
+    expect((await request(s.app).get(`/api/reminders/${later}/audio`).set("Cookie", a)).status).toBe(200);
+    const ids = (await request(s.app).get("/api/reminders").set("Cookie", b)).body.reminders.map((r: { id: string }) => r.id);
+    expect(ids).toEqual([id]);
   });
 
   it("serves the full file to the sender and the recipient with the stored type", async () => {

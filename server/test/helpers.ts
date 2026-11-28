@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import request from "supertest";
 import { createApp } from "../src/app.js";
-import { createContext, type AppContext } from "../src/context.js";
+import { createContext, type AppContext, type Timing } from "../src/context.js";
 
 export interface TestServer {
   ctx: AppContext;
@@ -18,7 +18,9 @@ export function tempDir(prefix = "heed-test-"): string {
 }
 
 /** A fresh server on its own DATA_DIR with a controllable clock. */
-export function makeServer(opts: { dataDir?: string; env?: NodeJS.ProcessEnv; publicDir?: string } = {}): TestServer {
+export function makeServer(
+  opts: { dataDir?: string; env?: NodeJS.ProcessEnv; publicDir?: string; timing?: Partial<Timing> } = {},
+): TestServer {
   const dataDir = opts.dataDir ?? tempDir();
   const clock = {
     t: Date.UTC(2026, 10, 28, 12, 0, 0),
@@ -28,7 +30,7 @@ export function makeServer(opts: { dataDir?: string; env?: NodeJS.ProcessEnv; pu
   };
   const ctx = createContext(
     { port: 0, dataDir, publicDir: opts.publicDir ?? path.join(dataDir, "no-web") },
-    { env: opts.env ?? {}, now: () => clock.t },
+    { env: opts.env ?? {}, now: () => clock.t, timing: opts.timing },
   );
   return { ctx, app: createApp(ctx), clock, dataDir, close: () => ctx.db.close() };
 }
