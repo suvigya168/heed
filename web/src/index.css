@@ -78,10 +78,32 @@ button:not(:disabled):active {
   animation: rec-bar 700ms ease-in-out infinite;
 }
 
+/* Incoming ring: a soft pulse (also the fallback when sound is blocked). */
+@keyframes ring-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(229 139 72 / 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 22px rgb(229 139 72 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(229 139 72 / 0);
+  }
+}
+
+.ring-pulse {
+  animation: ring-pulse 1.4s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen-enter,
   .rec-bar {
     animation: none;
+  }
+  /* Keep a gentle, non-moving cue instead of the pulse. */
+  .ring-pulse {
+    animation: none;
+    box-shadow: 0 0 0 6px rgb(229 139 72 / 0.45);
   }
   button {
     transition: none;

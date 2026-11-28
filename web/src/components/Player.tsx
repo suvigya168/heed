@@ -1,5 +1,5 @@
 import { Lock, Pause, Play, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { mmss } from "../lib/format";
 import { ErrorNote } from "./ui";
 
@@ -23,8 +23,21 @@ export default function Player(props: {
   durationMs: number;
   requireFullListen: boolean;
   onFullListen?: () => void;
+  /** Start playing as soon as the recording is ready (used right after Accept). */
+  autoPlay?: boolean;
+  /** Fires on every play/pause, so voice acknowledgement never listens while audio plays. */
+  onPlayingChange?: (playing: boolean) => void;
+  /** Fires every time playback reaches the end (first listen and replays). */
+  onEnded?: () => void;
+  /** Extra buttons shown with a playback error (e.g. End session). */
+  errorActions?: ReactNode;
 }) {
   const { src, durationMs, requireFullListen } = props;
+  const onPlayingChange = useRef(props.onPlayingChange);
+  onPlayingChange.current = props.onPlayingChange;
+  const onEndedRef = useRef(props.onEnded);
+  onEndedRef.current = props.onEnded;
+  const autoPlayed = useRef(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [load, setLoad] = useState<LoadState>("checking");
   const [error, setError] = useState<string | null>(null);
@@ -113,8 +126,20 @@ export default function Player(props: {
           ref={audio}
           src={src}
           preload="auto"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
+          onPlay={() => {
+            setPlaying(true);
+            onPlayingChange.current?.(true);
+          }}
+          onPause={() => {
+            setPlaying(false);
+            onPlayingChange.current?.(false);
+          }}
+          onCanPlay={() => {
+            if (props.autoPlay && !autoPlayed.current) {
+              autoPlayed.current = true;
+              void toggle();
+            }
+          }}
           onTimeUpdate={(e) => {
             const t = e.currentTarget.currentTime;
             maxReached.current = Math.max(maxReached.current, t);
@@ -128,10 +153,12 @@ export default function Player(props: {
           onEnded={() => {
             setPlaying(false);
             setCurrent(durationSec);
+            onPlayingChange.current?.(false);
             if (!completed) {
               setCompleted(true);
               onFullListen.current?.();
             }
+            onEndedRef.current?.();
           }}
           onError={() => {
             setPlaying(false);
@@ -211,9 +238,12 @@ export default function Player(props: {
       {error && (
         <div className="mt-3 space-y-2">
           <ErrorNote>{error}</ErrorNote>
-          <button type="button" onClick={() => void retry()} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold">
-            Try again
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => void retry()} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold">
+              Try again
+            </button>
+            {props.errorActions}
+          </div>
         </div>
       )}
     </div>

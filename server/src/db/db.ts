@@ -93,6 +93,9 @@ const MIGRATIONS: string[] = [
   ALTER TABLE reminders ADD COLUMN clientRequestId TEXT;
   CREATE UNIQUE INDEX reminders_client_request ON reminders (senderId, clientRequestId);
   `,
+  /* 3: ringtone settings (JSON) that follow the user across devices */ `
+  ALTER TABLE users ADD COLUMN ringtone TEXT;
+  `,
 ];
 
 export function openDb(file: string): DB {

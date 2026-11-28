@@ -43,12 +43,38 @@ export function attemptRoutes(ctx: AppContext): Router {
   return r;
 }
 
-/** The recipient's current incoming session or the head of their queue. */
+/**
+ * The recipient's current incoming session or the head of their queue.
+ * With ?reconcile=1 (sent once when the app loads), a session that was
+ * accepted but is no longer playing anywhere (the page was refreshed or
+ * closed) is closed first: Interrupted if unfinished, still Played if it had
+ * been heard to the end. An unanswered ring is left alone, so it resumes.
+ */
 export function incomingRoutes(ctx: AppContext): Router {
   const r = Router();
   r.use(requireAuth(ctx));
-  r.get("/", (req, res) => {
-    res.json(incomingFor(ctx, req.user!.id));
-  });
+  r.get(
+    "/",
+    route((req, res) => {
+      const me = req.user!;
+      let reconciled = 0;
+      if (req.query.reconcile === "1") {
+        const stale = ctx.db
+          .prepare(
+            `SELECT a.id FROM delivery_attempts a JOIN reminders r ON r.id = a.reminderId
+              WHERE r.recipientId = ? AND a.closedAt IS NULL AND a.answeredAt IS NOT NULL`,
+          )
+          .all(me.id) as { id: string }[];
+        for (const { id } of stale) {
+          try {
+            if (applyEvent(ctx, id, "interrupt").changed) reconciled++;
+          } catch {
+            // Already closed by a concurrent request: nothing to reconcile.
+          }
+        }
+      }
+      res.json({ ...incomingFor(ctx, me.id), reconciled });
+    }),
+  );
   return r;
 }

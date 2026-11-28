@@ -1,0 +1,529 @@
+import { Check, CheckCircle2, ChevronLeft, Mic, Phone, Undo2, Volume2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ApiError, api, audioUrl, type Attempt, type Reminder } from "../api/client";
+import Button from "../components/Button";
+import Player from "../components/Player";
+import { Avatar, ErrorNote } from "../components/ui";
+import { UNDO_WINDOW_MS, matchAck } from "../lib/ack";
+import { mmss } from "../lib/format";
+import { formatRing, ringRemainingMs, serverNowFrom } from "../lib/ring";
+import { DEFAULT_RINGTONE, Ringer, vibratePattern, type RingtoneSettings } from "../lib/ringtone";
+import { SpeechSession, getRecognitionCtor, type SpeechLang } from "../lib/speech";
+import { useAuth } from "../state/auth";
+import { useLive } from "../state/live";
+
+type Result = "heeded" | "ignored" | "missed" | "ended";
+interface Session {
+  reminder: Reminder;
+  attempt: Attempt;
+}
+
+/** Attempts whose "shown" was already sent from this tab (survives re-renders and StrictMode remounts). */
+const shownSent = new Set<string>();
+
+function attemptOf(r: Reminder, attemptId: string): Attempt | undefined {
+  return r.attempts?.find((a) => a.id === attemptId);
+}
+
+const ACK_LANG_KEY = "heed.ackLang";
+
+export default function Incoming() {
+  const navigate = useNavigate();
+  const live = useLive();
+  const auth = useAuth();
+  const ringtone: RingtoneSettings = auth.user?.ringtone ?? DEFAULT_RINGTONE;
+
+  const [session, setSession] = useState<Session | null>(live.incoming?.current ?? null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(Date.now());
+
+  // Adopt the server's current item when we have none yet; afterwards follow updates to the same attempt.
+  useEffect(() => {
+    const cur = live.incoming?.current;
+    if (!session && cur && !result) setSession(cur);
+    else if (session && cur && cur.attempt.id === session.attempt.id) setSession(cur);
+  }, [live.incoming, session, result]);
+
+  // Server-side outcomes (e.g. the 45 s timeout) arrive over SSE: reflect them.
+  useEffect(() => {
+    if (!session || result) return;
+    let cancelled = false;
+    api<{ reminder: Reminder }>(`/reminders/${session.reminder.id}`)
+      .then(({ reminder }) => {
+        if (cancelled) return;
+        const a = attemptOf(reminder, session.attempt.id);
+        if (!a) return;
+        if (a.outcome === "Missed") setResult("missed");
+        else if (a.outcome === "Heeded") setResult("heeded");
+        else if (a.outcome === "Ignored") setResult("ignored");
+        else if (a.outcome === "Interrupted") setResult("ended");
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Re-check whenever the server reports any change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live.version]);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, []);
+
+  /** Calls an attempt action and adopts the server's state from the response. */
+  const act = useCallback(
+    async (action: string, opts: { keepalive?: boolean } = {}) => {
+      if (!session) return null;
+      try {
+        const res = await (opts.keepalive
+          ? fetch(`/api/attempts/${session.attempt.id}/${action}`, { method: "POST", keepalive: true, credentials: "same-origin" }).then(async (r) => {
+              const body = await r.json();
+              if (!r.ok) throw new ApiError(r.status, body.error, body.message, body);
+              return body as { reminder: Reminder };
+            })
+          : api<{ reminder: Reminder }>(`/attempts/${session.attempt.id}/${action}`, { method: "POST" }));
+        const a = attemptOf(res.reminder, session.attempt.id);
+        if (a) setSession({ reminder: res.reminder, attempt: a });
+        return res.reminder;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Something went wrong.");
+        return null;
+      }
+    },
+    [session],
+  );
+
+  const attempt = session?.attempt;
+  const reminder = session?.reminder;
+  const answered = !!attempt?.answeredAt;
+  const completed = !!attempt?.playbackCompletedAt;
+  const open = attempt ? attempt.closedAt === null : false;
+  const ringing = !!attempt && !answered && open && !result;
+  const remaining = attempt ? ringRemainingMs(attempt.shownAt, live.incoming?.ringTimeoutMs ?? 45_000, serverNowFrom(now, live.offsetMs)) : 0;
+
+  /* ---------------- shown: exactly once per attempt ---------------- */
+  useEffect(() => {
+    if (!attempt || attempt.shownAt || !open || shownSent.has(attempt.id)) return;
+    shownSent.add(attempt.id);
+    void act("shown").then((r) => {
+      if (!r) shownSent.delete(attempt.id); // allow a retry if it failed
+    });
+  }, [attempt, open, act]);
+
+  /* ---------------- ringtone, vibration, visual pulse ---------------- */
+  const ringer = useRef(new Ringer());
+  const [soundBlocked, setSoundBlocked] = useState(false);
+  const stopRing = useCallback(() => {
+    ringer.current.stop();
+    if ("vibrate" in navigator) navigator.vibrate(0);
+  }, []);
+
+  useEffect(() => {
+    if (!ringing || remaining <= 0) return;
+    let vib: number | null = null;
+    void ringer.current.start(ringtone).then((ok) => {
+      setSoundBlocked(!ok);
+      if (!ok && "vibrate" in navigator) {
+        const pattern = vibratePattern(ringtone);
+        const len = pattern.reduce((x, y) => x + y, 0);
+        navigator.vibrate(pattern);
+        vib = window.setInterval(() => navigator.vibrate(pattern), len);
+      }
+    });
+    return () => {
+      if (vib !== null) window.clearInterval(vib);
+      stopRing();
+    };
+    // Restart only when ringing starts/stops or the settings change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ringing, remaining <= 0, ringtone.preset, ringtone.pitch, ringtone.speed, ringtone.pattern, ringtone.volume]);
+
+  // Time is up on the server's clock: stop ringing and show Missed (the server marks it).
+  useEffect(() => {
+    if (ringing && attempt?.shownAt && remaining <= 0) {
+      stopRing();
+      setResult("missed");
+    }
+  }, [ringing, attempt?.shownAt, remaining, stopRing]);
+
+  /* ---------------- leaving mid-playback = Interrupted ---------------- */
+  const liveRef = useRef({ answered, open, result, attemptId: attempt?.id });
+  liveRef.current = { answered, open, result, attemptId: attempt?.id };
+  useEffect(() => {
+    const onHide = () => {
+      const s = liveRef.current;
+      if (s.attemptId && s.answered && s.open && !s.result) navigator.sendBeacon(`/api/attempts/${s.attemptId}/interrupt`);
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      // Leaving the screen inside the app (back button etc.). Deferred so a StrictMode remount does not count.
+      window.setTimeout(() => {
+        const s = liveRef.current;
+        if (!mounted.current && s.attemptId && s.answered && s.open && !s.result) {
+          void fetch(`/api/attempts/${s.attemptId}/interrupt`, { method: "POST", keepalive: true, credentials: "same-origin" });
+        }
+      }, 0);
+    };
+  }, []);
+
+  /* ---------------- voice acknowledgement ---------------- */
+  const [ackLang, setAckLang] = useState<SpeechLang>(() => (localStorage.getItem(ACK_LANG_KEY) as SpeechLang) || "en-IN");
+  const [ackState, setAckState] = useState<"idle" | "listening" | "heard" | "unavailable">("idle");
+  const [ackMessage, setAckMessage] = useState<string | null>(null);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const ackSession = useRef<SpeechSession | null>(null);
+  const audioPlayingRef = useRef(false);
+  audioPlayingRef.current = audioPlaying;
+  const ackTries = useRef(0);
+  const undoTimer = useRef<number | null>(null);
+
+  const stopAck = useCallback(() => {
+    ackSession.current?.abort();
+    ackSession.current = null;
+  }, []);
+
+  const markHeeded = useCallback(async () => {
+    stopAck();
+    setBusy(true);
+    const r = await act("heeded");
+    setBusy(false);
+    if (r?.status === "Heeded") setResult("heeded");
+  }, [act, stopAck]);
+
+  const listenForAck = useCallback(() => {
+    if (ackSession.current || result) return;
+    const ctor = getRecognitionCtor();
+    if (!ctor) {
+      setAckState("unavailable");
+      setAckMessage("Voice is not available here. Tap Heeded instead.");
+      return;
+    }
+    setAckMessage(null);
+    let matched = false;
+    const s = new SpeechSession(ctor, ackLang, {
+      onTranscript: (text) => {
+        const m = matchAck(text);
+        if (m && !matched) {
+          matched = true;
+          setHeard(m);
+          setAckState("heard");
+          s.abort();
+          // A one-second undo window, then it counts.
+          undoTimer.current = window.setTimeout(() => {
+            undoTimer.current = null;
+            void markHeeded();
+          }, UNDO_WINDOW_MS);
+        }
+      },
+      onError: (kind, message) => {
+        if (kind === "no_speech" || kind === "aborted") return;
+        // The speech messages end with a typing hint meant for New Reminder; here the fallback is the Heeded button.
+        const base = message.replace(/,? or type instead\.?$/i, ".").replace(/ Or type instead\.$/, "").replace(/\.\.$/, ".");
+        setAckMessage(`${base} You can tap Heeded.`);
+      },
+      onEnd: () => {
+        ackSession.current = null;
+        if (matched) return;
+        // Keep listening a few times while the screen waits for an answer.
+        if (ackTries.current < 3 && !audioPlayingRef.current) {
+          ackTries.current += 1;
+          window.setTimeout(() => listenForAck(), 300);
+        } else {
+          setAckState("idle");
+        }
+      },
+    });
+    ackSession.current = s;
+    if (s.start()) setAckState("listening");
+  }, [ackLang, markHeeded, result]);
+
+  function undo() {
+    if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
+    undoTimer.current = null;
+    setHeard(null);
+    setAckState("idle");
+  }
+
+  useEffect(
+    () => () => {
+      stopAck();
+      if (undoTimer.current !== null) window.clearTimeout(undoTimer.current);
+    },
+    [stopAck],
+  );
+
+  /* ---------------- actions ---------------- */
+  async function accept() {
+    stopRing(); // stop immediately, before the network
+    setBusy(true);
+    await act("accept");
+    setBusy(false);
+  }
+
+  async function notNow() {
+    stopRing();
+    stopAck();
+    setBusy(true);
+    const r = await act("dismiss");
+    setBusy(false);
+    if (r?.status === "Ignored") setResult("ignored");
+  }
+
+  async function endSession() {
+    stopAck();
+    setBusy(true);
+    await act("interrupt");
+    setBusy(false);
+    setResult("ended");
+  }
+
+  async function leave() {
+    stopAck();
+    if (answered && open) await act("interrupt");
+    navigate("/pending");
+  }
+
+  /* ---------------- render ---------------- */
+  const senderName = reminder?.sender.displayName ?? "Someone";
+
+  if (result) {
+    const views: Record<Result, { title: string; body: string; tone: string }> = {
+      heeded: { title: "Heeded ✓", body: `${senderName} has been told.`, tone: "text-sage" },
+      ignored: { title: "Not now", body: `${senderName} will see that you chose not now.`, tone: "text-muted" },
+      missed: { title: "Missed", body: `You didn't answer in time. It's in Pending, and ${senderName} can ring again.`, tone: "text-orange-dark" },
+      ended: { title: "Session ended", body: "The reminder is in Pending. You can listen again from there.", tone: "text-orange-dark" },
+    };
+    const v = views[result];
+    return (
+      <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-20 text-center">
+        {result === "heeded" ? (
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-sage text-white">
+            <Check className="h-14 w-14" strokeWidth={3} />
+          </div>
+        ) : (
+          <CheckCircle2 className={`h-20 w-20 ${v.tone}`} />
+        )}
+        <h1 className="mt-6 text-3xl font-extrabold">{v.title}</h1>
+        <p className="mt-3 text-lg">{v.body}</p>
+        {result === "heeded" && <p className="mt-2 max-w-xs text-sm text-muted">The reminder has been acknowledged and marked as Heeded.</p>}
+        <div className="flex-1" />
+        <Button className="mt-10 w-full" onClick={() => navigate("/home", { replace: true })}>
+          Done
+        </Button>
+        {result !== "heeded" && (
+          <Button variant="ghost" className="mt-2 w-full" onClick={() => navigate("/pending", { replace: true })}>
+            Open Pending
+          </Button>
+        )}
+      </main>
+    );
+  }
+
+  if (!session || !reminder || !attempt) {
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+        <Phone className="h-10 w-10 text-muted" />
+        <h1 className="mt-4 text-xl font-bold">Nothing incoming</h1>
+        <p className="mt-2 text-sm text-muted">Reminders for you appear here when they are due.</p>
+        <Button className="mt-6" onClick={() => navigate("/home")}>
+          Home
+        </Button>
+      </main>
+    );
+  }
+
+  if (ringing) {
+    return (
+      <main className="flex flex-1 flex-col items-center px-6 pb-10 pt-14 text-center">
+        <div className="ring-pulse rounded-full">
+          <Avatar name={senderName} size={112} />
+        </div>
+        <h1 className="mt-6 text-3xl font-extrabold">{senderName}</h1>
+        <p className="mt-1 text-muted">Scheduled voice reminder</p>
+        <p className="mt-4 text-lg font-semibold">{reminder.title}</p>
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm">
+          <Volume2 className="h-4 w-4" /> Message: {mmss(reminder.durationMs)}
+        </p>
+        <p className="mt-6 font-mono text-xl font-semibold" aria-live="polite">
+          Ringing… {formatRing(remaining)}
+        </p>
+        {soundBlocked && (
+          <button
+            type="button"
+            onClick={() => void ringer.current.start(ringtone).then((ok) => setSoundBlocked(!ok))}
+            className="mt-3 rounded-full bg-peach px-4 py-1.5 text-sm font-semibold text-orange-dark"
+          >
+            Sound is off · tap to turn on
+          </button>
+        )}
+        {error && (
+          <div className="mt-4 w-full">
+            <ErrorNote>{error}</ErrorNote>
+          </div>
+        )}
+        <div className="flex-1" />
+        <div className="mt-10 flex w-full items-start justify-around">
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void notNow()}
+              disabled={busy}
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-white"
+              aria-label="Not now"
+            >
+              <X className="h-7 w-7" />
+            </button>
+            <span className="text-sm font-semibold">Not now</span>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void accept()}
+              disabled={busy}
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-orange text-white shadow-lg"
+              aria-label="Accept"
+            >
+              <Phone className="h-7 w-7" fill="currentColor" />
+            </button>
+            <span className="text-sm font-semibold">Accept</span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Accepted: playback, then acknowledgement.
+  return (
+    <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
+      <header className="flex items-center gap-3">
+        <button type="button" onClick={() => void leave()} className="-ml-2 rounded-full p-2 hover:bg-peach/40" aria-label="Leave">
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <Avatar name={senderName} size={40} />
+        <div>
+          <p className="font-bold leading-tight">{senderName}</p>
+          <p className="text-xs text-muted">Voice reminder</p>
+        </div>
+      </header>
+      <p className="mt-5 rounded-full bg-white px-4 py-2 text-center font-semibold">{reminder.title}</p>
+
+      <div className="mt-6 rounded-3xl border border-line bg-white p-5">
+        <Player
+          key={attempt.id}
+          src={audioUrl(reminder.id)}
+          durationMs={reminder.durationMs}
+          requireFullListen={!completed}
+          autoPlay
+          onPlayingChange={(p) => {
+            setAudioPlaying(p);
+            if (p) stopAck(); // the mic must never hear the reminder itself
+          }}
+          onFullListen={() => {
+            void act("playback-complete").then(() => {
+              ackTries.current = 0;
+              listenForAck();
+            });
+          }}
+          onEnded={() => {
+            if (completed && ackState !== "heard") {
+              ackTries.current = 0;
+              listenForAck();
+            }
+          }}
+          errorActions={
+            <button type="button" onClick={() => void endSession()} className="rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700">
+              End session
+            </button>
+          }
+        />
+      </div>
+
+      {completed && (
+        <div className="mt-5 rounded-2xl bg-peach/60 p-4">
+          {ackState === "heard" && heard ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 font-semibold text-[#3d5232]">
+                <Check className="h-5 w-5" /> Heard: “{heard}”
+              </p>
+              <button type="button" onClick={undo} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-semibold">
+                <Undo2 className="h-4 w-4" /> Undo
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  ackTries.current = 0;
+                  listenForAck();
+                }}
+                disabled={ackState === "listening" || audioPlaying}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${ackState === "listening" ? "ring-pulse bg-orange text-white" : "bg-white text-orange"}`}
+                aria-label="Say Heeded"
+              >
+                <Mic className="h-5 w-5" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Say “Heeded” to confirm</p>
+                <p className="text-xs text-muted">
+                  {ackState === "listening" ? "Listening…" : audioPlaying ? "Paused while the message plays" : "Tap the mic to speak, or tap Heeded"}
+                </p>
+              </div>
+              <div className="flex gap-1">
+                {(
+                  [
+                    ["en-IN", "EN"],
+                    ["hi-IN", "हि"],
+                  ] as [SpeechLang, string][]
+                ).map(([code, label]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => {
+                      setAckLang(code);
+                      localStorage.setItem(ACK_LANG_KEY, code);
+                      stopAck();
+                    }}
+                    aria-pressed={ackLang === code}
+                    className={`rounded-full px-2 py-1 text-xs font-semibold ${ackLang === code ? "bg-charcoal text-ivory" : "bg-white"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {ackMessage && <p className="mt-2 text-xs text-muted">{ackMessage}</p>}
+        </div>
+      )}
+
+      {error && (
+        <div className="mt-4">
+          <ErrorNote>{error}</ErrorNote>
+        </div>
+      )}
+
+      <div className="flex-1" />
+      <div className="mt-8 grid grid-cols-2 gap-3">
+        <Button variant="outline" onClick={() => void notNow()} disabled={!completed || busy}>
+          Not now
+        </Button>
+        <Button onClick={() => void markHeeded()} disabled={!completed || busy} icon={<Check className="h-5 w-5" />} className={completed ? "bg-sage hover:bg-sage" : ""}>
+          Heeded
+        </Button>
+      </div>
+      {!completed && <p className="mt-2 text-center text-xs text-muted">Listen till the end to acknowledge.</p>}
+    </main>
+  );
+}

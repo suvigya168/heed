@@ -1,3 +1,5 @@
+import type { RingtoneSettings } from "../lib/ringtone";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -16,6 +18,7 @@ export interface SelfUser {
   photoUrl: string | null;
   authMode: "demo" | "verified";
   createdAt: number;
+  ringtone: RingtoneSettings;
 }
 
 export type SmsMode = "demo" | "not_configured" | "live";

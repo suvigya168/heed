@@ -7,6 +7,7 @@ import Button from "../components/Button";
 import StatusChip from "../components/StatusChip";
 import { BackHeader, ErrorNote, Spinner } from "../components/ui";
 import { formatWhen, mmss } from "../lib/format";
+import { useLive } from "../state/live";
 
 type Tab = "all" | "sent" | "received";
 
@@ -33,13 +34,11 @@ export default function History() {
     void load();
   }, [load]);
 
-  // Keep statuses in sync while this screen is open.
+  // Keep statuses in sync while this screen is open (shared live stream).
+  const live = useLive();
   useEffect(() => {
-    const es = new EventSource("/api/events");
-    es.addEventListener("reminder.updated", () => void load());
-    es.addEventListener("reminder.due", () => void load());
-    return () => es.close();
-  }, [load]);
+    if (live.version > 0) void load();
+  }, [live.version, load]);
 
   return (
     <main className="flex flex-1 flex-col px-6 pt-6">

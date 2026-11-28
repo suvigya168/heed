@@ -8,6 +8,7 @@ import Logo from "../components/Logo";
 import { Avatar, DemoBadge } from "../components/ui";
 import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
+import { useLive } from "../state/live";
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -24,6 +25,7 @@ export default function Home() {
   const [upcoming, setUpcoming] = useState<Reminder[] | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(Date.now());
+  const live = useLive();
 
   const loadUpcoming = useCallback(() => {
     api<{ reminders: Reminder[]; serverNow: number }>("/reminders?role=sent&status=Scheduled")
@@ -38,15 +40,12 @@ export default function Home() {
     api<{ contacts: Contact[] }>("/contacts")
       .then((r) => setContacts(r.contacts))
       .catch(() => setContactsError(true));
-    loadUpcoming();
-    const es = new EventSource("/api/events");
-    es.addEventListener("reminder.updated", loadUpcoming);
     const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      es.close();
-      clearInterval(t);
-    };
-  }, [loadUpcoming]);
+    return () => clearInterval(t);
+  }, []);
+
+  // Refresh Upcoming on every live reminder event.
+  useEffect(loadUpcoming, [loadUpcoming, live.version]);
 
   const onHeed = contacts?.filter((c) => c.onHeed) ?? [];
   const serverNow = now - offset;

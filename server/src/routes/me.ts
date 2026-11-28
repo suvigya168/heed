@@ -2,18 +2,22 @@ import { Router } from "express";
 import { z } from "zod";
 import { SESSION_COOKIE, requireAuth } from "../auth/session.js";
 import type { AppContext } from "../context.js";
-import { parseBody, route } from "../lib/http.js";
-import { getUser, setDisplayName, toSelfView } from "../repos/users.js";
+import { HttpError, parseBody, route } from "../lib/http.js";
+import { getUser, ringtoneSchema, setDisplayName, setRingtone, toSelfView } from "../repos/users.js";
 import { deleteAccount } from "../services/accounts.js";
 
-const profileBody = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(1, "Name is required")
-    .max(50, "Name is too long")
-    .refine((s) => !/[\u0000-\u001f\u007f]/.test(s), "Name has invalid characters"),
-});
+const profileBody = z
+  .object({
+    displayName: z
+      .string()
+      .trim()
+      .min(1, "Name is required")
+      .max(50, "Name is too long")
+      .refine((s) => !/[\u0000-\u001f\u007f]/.test(s), "Name has invalid characters")
+      .optional(),
+    ringtone: ringtoneSchema.optional(),
+  })
+  .strict();
 
 const deleteBody = z.object({ confirm: z.literal(true) });
 
@@ -26,13 +30,19 @@ export function meRoutes(ctx: AppContext): Router {
     res.json({ user: toSelfView(user), needsProfile: !user.displayName, smsMode: ctx.sms.mode, serverNow: ctx.now() });
   });
 
+  /** Edit profile name and/or ringtone settings (stored on the account, so they follow the user). */
   r.patch(
     "/",
     route((req, res) => {
       const body = parseBody(profileBody, req.body);
-      setDisplayName(ctx.db, req.user!.id, body.displayName);
-      const user = getUser(ctx.db, req.user!.id)!;
-      res.json({ user: toSelfView(user), needsProfile: false });
+      if (body.displayName === undefined && body.ringtone === undefined) {
+        throw new HttpError(400, "invalid_input", "Nothing to update.");
+      }
+      const me = req.user!;
+      if (body.displayName !== undefined) setDisplayName(ctx.db, me.id, body.displayName);
+      if (body.ringtone !== undefined) setRingtone(ctx.db, me.id, body.ringtone);
+      const user = getUser(ctx.db, me.id)!;
+      res.json({ user: toSelfView(user), needsProfile: !user.displayName });
     }),
   );
 

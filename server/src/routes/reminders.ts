@@ -171,7 +171,7 @@ export function reminderRoutes(ctx: AppContext): Router {
       const role = req.query.role === "sent" || req.query.role === "received" ? req.query.role : undefined;
       const status = STATUSES.includes(req.query.status as ReminderStatus) ? (req.query.status as ReminderStatus) : undefined;
       const rows = listRemindersFor(ctx.db, req.user!.id, ctx.now(), { role, status });
-      res.json({ reminders: rows.map((row) => toReminderView(ctx.db, req.user!.id, row)), serverNow: ctx.now() });
+      res.json({ reminders: rows.map((row) => toReminderView(ctx.db, req.user!.id, row, true)), serverNow: ctx.now() });
     }),
   );
 

@@ -2,7 +2,9 @@
  * Honest permission helpers. Each returns what the browser actually reported;
  * nothing is assumed to be granted.
  */
-export type PermState = "unknown" | "granted" | "denied" | "unsupported" | "error";
+import { DEFAULT_RINGTONE, previewRingtone } from "./ringtone";
+
+export type PermState ="unknown" | "granted" | "denied" | "unsupported" | "error";
 
 export async function queryMicrophone(): Promise<PermState> {
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return "unsupported";
@@ -60,19 +62,9 @@ export function querySound(): PermState {
 export async function enableSound(): Promise<PermState> {
   if (!("AudioContext" in window)) return "unsupported";
   try {
-    const ctx = new AudioContext();
-    await ctx.resume();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = 660;
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.4);
-    osc.onended = () => void ctx.close();
-    if (ctx.state !== "running") return "error";
+    // Unlocks the app's shared audio from this tap and plays one ring so the user hears it work.
+    const ok = await previewRingtone({ ...DEFAULT_RINGTONE, pattern: 1 });
+    if (!ok) return "error";
     localStorage.setItem(SOUND_KEY, "on");
     return "granted";
   } catch {

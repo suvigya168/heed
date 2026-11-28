@@ -16,6 +16,11 @@ import Phone from "./screens/Phone";
 import Profile from "./screens/Profile";
 import Settings from "./screens/Settings";
 import { AuthProvider, useAuth } from "./state/auth";
+import { LiveProvider } from "./state/live";
+import IncomingGate from "./components/IncomingGate";
+import Incoming from "./screens/Incoming";
+import Pending from "./screens/Pending";
+import RingtoneSettings from "./screens/RingtoneSettings";
 
 /** Shown while the account loads, or when the server cannot be reached. */
 function Gate({ children }: { children: ReactNode }) {
@@ -63,8 +68,10 @@ function ScreenTransition({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <LiveProvider>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
+          <IncomingGate />
           <ScreenTransition>
           <Routes>
             <Route path="/" element={<SignedOutOnly><GetStarted /></SignedOutOnly>} />
@@ -80,11 +87,15 @@ export default function App() {
             <Route path="/history" element={<RequireUser><History /></RequireUser>} />
             <Route path="/lab/audio" element={<RequireUser><AudioLab /></RequireUser>} />
             <Route path="/lab/delivery" element={<RequireUser><DeliveryLab /></RequireUser>} />
+            <Route path="/incoming" element={<RequireUser><Incoming /></RequireUser>} />
+            <Route path="/pending" element={<RequireUser><Pending /></RequireUser>} />
+            <Route path="/settings/ringtone" element={<RequireUser><RingtoneSettings /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </ScreenTransition>
         </Gate>
       </div>
+      </LiveProvider>
     </AuthProvider>
   );
 }

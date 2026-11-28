@@ -1,4 +1,5 @@
-import { FlaskConical, LogOut, Trash2 } from "lucide-react";
+import { BellRing, FlaskConical, LogOut, Trash2 } from "lucide-react";
+import { PRESETS } from "../lib/ringtone";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type SelfUser } from "../api/client";
@@ -93,6 +94,20 @@ export default function Settings() {
           <ErrorNote>{error}</ErrorNote>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={() => navigate("/settings/ringtone")}
+        className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left"
+      >
+        <BellRing className="h-5 w-5 text-orange" />
+        <span className="flex-1">
+          <span className="block font-semibold">Ringtone</span>
+          <span className="block text-sm text-muted">
+            {PRESETS.find((p) => p.id === (user.ringtone?.preset ?? "chime"))?.label ?? "Chime"} · follows you to every device
+          </span>
+        </span>
+      </button>
 
       <button
         type="button"
