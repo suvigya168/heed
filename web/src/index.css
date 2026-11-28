@@ -63,8 +63,24 @@ button:not(:disabled):active {
   transform: scale(0.97);
 }
 
+/* Level bars pulse while recording. */
+@keyframes rec-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.rec-bar {
+  animation: rec-bar 700ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .screen-enter {
+  .screen-enter,
+  .rec-bar {
     animation: none;
   }
   button {

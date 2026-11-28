@@ -60,15 +60,50 @@ export interface OtpIssued {
   message: string;
 }
 
+export type ReminderStatus = "Scheduled" | "Delivered" | "Played" | "Heeded" | "Missed" | "Interrupted" | "Ignored";
+
+export interface Attempt {
+  id: string;
+  attemptNo: number;
+  initiatedBy: "scheduler" | "sender" | "recipient";
+  notifiedAt: number | null;
+  pushStatus: "sent" | "unsupported" | "failed" | "none";
+  shownAt: number | null;
+  answeredAt: number | null;
+  outcome: string | null;
+  playbackCompletedAt: number | null;
+  closedAt: number | null;
+  createdAt: number;
+}
+
+export interface Reminder {
+  id: string;
+  role: "sent" | "received";
+  title: string;
+  status: ReminderStatus;
+  scheduledAt: number;
+  createdAt: number;
+  heededAt: number | null;
+  durationMs: number;
+  mimeType: string;
+  sender: PublicUser;
+  recipient: PublicUser;
+  attempts?: Attempt[];
+}
+
+export function audioUrl(reminderId: string): string {
+  return `/api/reminders/${encodeURIComponent(reminderId)}/audio`;
+}
+
 /** JSON fetch against the Heed API. Throws ApiError with the server's code and message. */
-export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
-      method: opts.method ?? "GET",
+      method: opts.method ?? (opts.form ? "POST" : "GET"),
       credentials: "same-origin",
       headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
     });
   } catch {
     throw new ApiError(0, "network", "Cannot reach Heed. Check your connection and try again.");

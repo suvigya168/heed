@@ -89,6 +89,10 @@ const MIGRATIONS: string[] = [
     createdAt   INTEGER NOT NULL
   );
   `,
+  /* 2: idempotency key so a double-tapped upload never creates two reminders */ `
+  ALTER TABLE reminders ADD COLUMN clientRequestId TEXT;
+  CREATE UNIQUE INDEX reminders_client_request ON reminders (senderId, clientRequestId);
+  `,
 ];
 
 export function openDb(file: string): DB {

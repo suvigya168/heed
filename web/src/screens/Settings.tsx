@@ -1,4 +1,4 @@
-import { LogOut, Trash2 } from "lucide-react";
+import { FlaskConical, LogOut, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type SelfUser } from "../api/client";
@@ -93,6 +93,18 @@ export default function Settings() {
           <ErrorNote>{error}</ErrorNote>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={() => navigate("/lab/audio")}
+        className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
+      >
+        <FlaskConical className="h-5 w-5 text-muted" />
+        <span>
+          <span className="block font-semibold">Audio test page</span>
+          <span className="block text-sm text-muted">Record and play back without changing any reminder.</span>
+        </span>
+      </button>
 
       <div className="flex-1" />
 

@@ -6,6 +6,7 @@ import { HttpError } from "./lib/http.js";
 import { authRoutes } from "./routes/auth.js";
 import { contactRoutes, userRoutes } from "./routes/contacts.js";
 import { meRoutes } from "./routes/me.js";
+import { reminderRoutes } from "./routes/reminders.js";
 
 export function createApp(ctx: AppContext): Express {
   const publicDir = ctx.config.publicDir;
@@ -22,6 +23,7 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/me", meRoutes(ctx));
   app.use("/api/contacts", contactRoutes(ctx));
   app.use("/api/users", userRoutes(ctx));
+  app.use("/api/reminders", reminderRoutes(ctx));
 
   // Unknown API routes get a JSON 404, never the web app's HTML.
   app.use("/api", (_req, res) => {
