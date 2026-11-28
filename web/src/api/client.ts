@@ -20,6 +20,36 @@ export interface SelfUser {
 
 export type SmsMode = "demo" | "not_configured" | "live";
 
+export interface PublicUser {
+  id: string;
+  displayName: string | null;
+  photoUrl: string | null;
+}
+
+export interface Contact {
+  id: string;
+  name: string;
+  phone: string;
+  onHeed: boolean;
+  user: PublicUser | null;
+}
+
+export interface MatchResult {
+  input: string;
+  phone: string | null;
+  valid: boolean;
+  self: boolean;
+  onHeed: boolean;
+  user: PublicUser | null;
+}
+
+export interface LookupResult {
+  phone: string;
+  self: boolean;
+  onHeed: boolean;
+  user: PublicUser | null;
+}
+
 export interface OtpIssued {
   phone: string;
   expiresAt: number;

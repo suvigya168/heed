@@ -45,8 +45,10 @@ body {
   }
 }
 
+/* "backwards", not "both": once finished, no transform is left on the wrapper,
+   so position:fixed dialogs inside a screen stay pinned to the viewport. */
 .screen-enter {
-  animation: screen-enter 200ms ease-out both;
+  animation: screen-enter 200ms ease-out backwards;
 }
 
 /* Every button presses down slightly while held. Unlayered, so it applies

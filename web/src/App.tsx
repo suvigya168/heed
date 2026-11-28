@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Button from "./components/Button";
 import { ErrorNote, Spinner } from "./components/ui";
+import AddContact from "./screens/AddContact";
+import Contacts from "./screens/Contacts";
 import GetStarted from "./screens/GetStarted";
 import Home from "./screens/Home";
 import Otp from "./screens/Otp";
@@ -68,6 +70,8 @@ export default function App() {
             <Route path="/signup/profile" element={<RequireUser allowNoProfile><Profile /></RequireUser>} />
             <Route path="/home" element={<RequireUser><Home /></RequireUser>} />
             <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
+            <Route path="/contacts" element={<RequireUser><Contacts /></RequireUser>} />
+            <Route path="/contacts/add" element={<RequireUser><AddContact /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </ScreenTransition>
