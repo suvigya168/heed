@@ -19,6 +19,8 @@ interface Live {
   /** Increments on every reminder event, so screens can refetch. */
   version: number;
   connected: boolean;
+  /** True when signed in and the live connection should be open. */
+  active: boolean;
   /** "For me" items in Pending (badge). */
   pendingCount: number;
   refresh(): Promise<void>;
@@ -108,8 +110,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   }, [active, userId, take, refresh]);
 
   const value = useMemo<Live>(
-    () => ({ incoming, offsetMs, version, connected, pendingCount, refresh }),
-    [incoming, offsetMs, version, connected, pendingCount, refresh],
+    () => ({ incoming, offsetMs, version, connected, active, pendingCount, refresh }),
+    [incoming, offsetMs, version, connected, active, pendingCount, refresh],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -170,7 +170,8 @@ export function reminderRoutes(ctx: AppContext): Router {
     route((req, res) => {
       const role = req.query.role === "sent" || req.query.role === "received" ? req.query.role : undefined;
       const status = STATUSES.includes(req.query.status as ReminderStatus) ? (req.query.status as ReminderStatus) : undefined;
-      const rows = listRemindersFor(ctx.db, req.user!.id, ctx.now(), { role, status });
+      const withUserId = typeof req.query.with === "string" && /^[0-9a-f-]{36}$/i.test(req.query.with) ? req.query.with : undefined;
+      const rows = listRemindersFor(ctx.db, req.user!.id, ctx.now(), { role, status, withUserId });
       res.json({ reminders: rows.map((row) => toReminderView(ctx.db, req.user!.id, row, true)), serverNow: ctx.now() });
     }),
   );

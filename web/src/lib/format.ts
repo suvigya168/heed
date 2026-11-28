@@ -27,6 +27,14 @@ export function countdown(ms: number): string {
   return `in ${s}s`;
 }
 
+/** Like formatWhen, with seconds: for timelines, where several events share a minute. */
+export function formatWhenPrecise(ms: number): string {
+  const d = new Date(ms);
+  const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const base = formatWhen(ms);
+  return `${base.slice(0, base.lastIndexOf(",") + 1)} ${time}`.replace(/^\s+/, "");
+}
+
 export function formatWhen(ms: number): string {
   const d = new Date(ms);
   const today = new Date();

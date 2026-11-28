@@ -96,12 +96,13 @@ export default function Settings() {
         </div>
       )}
 
+      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">Alerts</h2>
       <NotificationSettings />
 
       <button
         type="button"
         onClick={() => navigate("/settings/ringtone")}
-        className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left"
       >
         <BellRing className="h-5 w-5 text-orange" />
         <span className="flex-1">
@@ -112,10 +113,12 @@ export default function Settings() {
         </span>
       </button>
 
+      <h2 className="mt-8 text-sm font-bold uppercase tracking-wide text-muted">Testing tools</h2>
+      <p className="mt-1 text-xs text-muted">For checking recording and delivery by hand. They use the real server and change nothing on their own.</p>
       <button
         type="button"
         onClick={() => navigate("/lab/audio")}
-        className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
       >
         <FlaskConical className="h-5 w-5 text-muted" />
         <span>

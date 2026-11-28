@@ -8,6 +8,8 @@ import DeliveryLab from "./screens/DeliveryLab";
 import Contacts from "./screens/Contacts";
 import GetStarted from "./screens/GetStarted";
 import History from "./screens/History";
+import ContactHistory from "./screens/ContactHistory";
+import ReminderDetail from "./screens/ReminderDetail";
 import NewReminder from "./screens/NewReminder";
 import Home from "./screens/Home";
 import Otp from "./screens/Otp";
@@ -18,6 +20,7 @@ import Settings from "./screens/Settings";
 import { AuthProvider, useAuth } from "./state/auth";
 import { LiveProvider } from "./state/live";
 import IncomingGate from "./components/IncomingGate";
+import OfflineBanner from "./components/OfflineBanner";
 import Incoming from "./screens/Incoming";
 import IncomingLink from "./screens/IncomingLink";
 import ServiceWorkerBridge from "./components/ServiceWorkerBridge";
@@ -73,6 +76,7 @@ export default function App() {
       <LiveProvider>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
+          <OfflineBanner />
           <IncomingGate />
           <ServiceWorkerBridge />
           <ScreenTransition>
@@ -88,6 +92,8 @@ export default function App() {
             <Route path="/contacts/add" element={<RequireUser><AddContact /></RequireUser>} />
             <Route path="/new" element={<RequireUser><NewReminder /></RequireUser>} />
             <Route path="/history" element={<RequireUser><History /></RequireUser>} />
+            <Route path="/history/contact/:userId" element={<RequireUser><ContactHistory /></RequireUser>} />
+            <Route path="/reminders/:id" element={<RequireUser><ReminderDetail /></RequireUser>} />
             <Route path="/lab/audio" element={<RequireUser><AudioLab /></RequireUser>} />
             <Route path="/lab/delivery" element={<RequireUser><DeliveryLab /></RequireUser>} />
             <Route path="/incoming" element={<RequireUser><Incoming /></RequireUser>} />

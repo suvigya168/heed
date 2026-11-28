@@ -146,7 +146,9 @@ export default function Pending() {
                   <div className="flex items-start gap-3">
                     <Mic className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{r.title}</p>
+                      <button type="button" onClick={() => navigate(`/reminders/${r.id}`)} className="block max-w-full truncate text-left font-semibold hover:underline">
+                        {r.title}
+                      </button>
                       <p className="truncate text-xs text-muted">
                         {tab === "me" ? `From ${r.sender.displayName}` : `To ${r.recipient.displayName}`} · {formatWhen(r.scheduledAt)}
                         {r.attempts && r.attempts.length > 1 ? ` · ${r.attempts.length} attempts` : ""}

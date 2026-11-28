@@ -428,6 +428,16 @@ export default function NewReminder() {
     if (contacts && draft.recipient && !contacts.some((c) => c.userId === draft.recipient!.userId)) update({ recipient: null });
   }, [contacts, draft.recipient, update]);
 
+  // Opened from a contact's History (/new?to=<userId>): prefill that contact, once.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    const to = params.get("to");
+    if (prefilled.current || !to || !contacts) return;
+    prefilled.current = true;
+    const c = contacts.find((x) => x.userId === to);
+    if (c) update({ recipient: c });
+  }, [contacts, params, update]);
+
   async function schedule() {
     if (!recording || !draft.recipient || !draft.when) return;
     const scheduledAt = resolveWhen(draft.when, Date.now());

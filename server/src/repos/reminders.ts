@@ -48,16 +48,21 @@ export function listRemindersFor(
   db: DB,
   userId: string,
   now: number,
-  opts: { role?: "sent" | "received"; status?: ReminderStatus },
+  opts: { role?: "sent" | "received"; status?: ReminderStatus; withUserId?: string },
 ): ReminderRow[] {
   const where: string[] = [];
   const args: unknown[] = [];
+  // "with" narrows to reminders between the caller and one other person (per-contact History).
+  const w = opts.withUserId;
   if (opts.role === "sent") {
-    where.push("senderId = ?");
-    args.push(userId);
+    where.push(w ? "senderId = ? AND recipientId = ?" : "senderId = ?");
+    args.push(userId, ...(w ? [w] : []));
   } else if (opts.role === "received") {
-    where.push("recipientId = ? AND scheduledAt <= ?");
-    args.push(userId, now);
+    where.push(w ? "recipientId = ? AND senderId = ? AND scheduledAt <= ?" : "recipientId = ? AND scheduledAt <= ?");
+    args.push(userId, ...(w ? [w] : []), now);
+  } else if (w) {
+    where.push("((senderId = ? AND recipientId = ?) OR (recipientId = ? AND senderId = ? AND scheduledAt <= ?))");
+    args.push(userId, w, userId, w, now);
   } else {
     where.push("(senderId = ? OR (recipientId = ? AND scheduledAt <= ?))");
     args.push(userId, userId, now);

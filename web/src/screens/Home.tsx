@@ -28,22 +28,30 @@ export default function Home() {
   const [now, setNow] = useState(Date.now());
   const live = useLive();
 
+  const [upcomingError, setUpcomingError] = useState(false);
+
   const loadUpcoming = useCallback(() => {
     api<{ reminders: Reminder[]; serverNow: number }>("/reminders?role=sent&status=Scheduled")
       .then((r) => {
         setOffset(Date.now() - r.serverNow);
         setUpcoming(r.reminders.filter((x) => x.scheduledAt > r.serverNow).sort((a, b) => a.scheduledAt - b.scheduledAt));
+        setUpcomingError(false);
       })
-      .catch(() => setUpcoming([]));
+      .catch(() => setUpcomingError(true)); // never pretend "nothing scheduled" when it just failed to load
   }, []);
 
-  useEffect(() => {
+  const loadContacts = useCallback(() => {
+    setContactsError(false);
     api<{ contacts: Contact[] }>("/contacts")
       .then((r) => setContacts(r.contacts))
       .catch(() => setContactsError(true));
+  }, []);
+
+  useEffect(() => {
+    loadContacts();
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [loadContacts]);
 
   // Refresh Upcoming on every live reminder event.
   useEffect(loadUpcoming, [loadUpcoming, live.version]);
@@ -98,7 +106,14 @@ export default function Home() {
             See all
           </button>
         </div>
-        {!upcoming ? (
+        {upcomingError && !upcoming ? (
+          <p className="text-sm text-muted">
+            Could not load upcoming reminders.{" "}
+            <button type="button" onClick={loadUpcoming} className="font-semibold text-orange-dark underline">
+              Try again
+            </button>
+          </p>
+        ) : !upcoming ? (
           <p className="text-sm text-muted">Loading…</p>
         ) : shownUpcoming.length === 0 ? (
           <p className="text-sm text-muted">Nothing scheduled. Tap New Reminder and say who and when.</p>
@@ -130,7 +145,12 @@ export default function Home() {
           )}
         </div>
         {contactsError ? (
-          <p className="text-sm text-muted">Could not load contacts. Open Contacts to try again.</p>
+          <p className="text-sm text-muted">
+            Could not load contacts.{" "}
+            <button type="button" onClick={loadContacts} className="font-semibold text-orange-dark underline">
+              Try again
+            </button>
+          </p>
         ) : !contacts ? (
           <p className="text-sm text-muted">Loading…</p>
         ) : onHeed.length === 0 ? (
@@ -148,9 +168,16 @@ export default function Home() {
         ) : (
           <ul className="space-y-2">
             {onHeed.slice(0, 3).map((c) => (
-              <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
-                <Avatar name={c.name} size={36} />
-                <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/history/contact/${c.user!.id}`)}
+                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left"
+                >
+                  <Avatar name={c.name} size={36} />
+                  <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+                  <span className="text-xs font-semibold text-orange-dark">History</span>
+                </button>
               </li>
             ))}
           </ul>
