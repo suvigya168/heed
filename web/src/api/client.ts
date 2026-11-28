@@ -71,6 +71,7 @@ export interface Attempt {
   initiatedBy: "scheduler" | "sender" | "recipient";
   notifiedAt: number | null;
   pushStatus: "sent" | "unsupported" | "failed" | "none";
+  pushDetail?: string | null;
   shownAt: number | null;
   answeredAt: number | null;
   outcome: string | null;

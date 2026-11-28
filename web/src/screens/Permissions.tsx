@@ -12,6 +12,7 @@ import {
   type PermState,
 } from "../lib/permissions";
 import { useAuth } from "../state/auth";
+import { pushCapability } from "../lib/push";
 
 const BLOCKED_HELP = "Blocked. Tap the lock icon in the address bar to allow it.";
 
@@ -73,7 +74,8 @@ export default function Permissions() {
   const navigate = useNavigate();
   const auth = useAuth();
   const [mic, setMic] = useState<PermState>("unknown");
-  const [notif, setNotif] = useState<PermState>(queryNotifications);
+  // On plain HTTP (e.g. a LAN address) push can never work: say so up front instead of offering a prompt that fails.
+  const [notif, setNotif] = useState<PermState>(() => (pushCapability() === "ok" ? queryNotifications() : "unsupported"));
   const [sound, setSound] = useState<PermState>(querySound);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -120,7 +122,7 @@ export default function Permissions() {
           title="Notifications"
           description="Alert you when a reminder arrives."
           state={notif}
-          unsupportedText="This browser does not support notifications. You will see reminders when you open Heed."
+          unsupportedText={pushCapability() === "insecure" ? "Push needs HTTPS or localhost. You will see reminders when you open Heed." : "This browser does not support notifications. You will see reminders when you open Heed."}
           busy={busy !== null}
           onRequest={() => run("notif", requestNotifications, setNotif)}
         />

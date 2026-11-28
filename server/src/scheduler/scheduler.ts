@@ -1,4 +1,5 @@
 import type { AppContext } from "../context.js";
+import { queuePush } from "../push/notify.js";
 import { applyEvent, broadcastReminder } from "../services/delivery.js";
 
 /**
@@ -53,13 +54,15 @@ export class Scheduler {
     let n = 0;
     for (const d of due) {
       try {
-        // Push is added in milestone 6; until then nothing is sent, and that is recorded.
+        // notifiedAt = the moment Heed started notifying (SSE now, push right after).
+        // pushStatus is filled in honestly once the push services answer.
         const changed = db
           .prepare("UPDATE delivery_attempts SET notifiedAt = ?, pushStatus = 'none' WHERE id = ? AND notifiedAt IS NULL")
           .run(now, d.attemptId).changes;
         if (changed) {
           n++;
           broadcastReminder(this.ctx, d.reminderId, { due: d.attemptId });
+          queuePush(this.ctx, d.reminderId, d.attemptId);
         }
       } catch (err) {
         console.error(`[heed] scheduler: could not deliver ${d.reminderId}`, err);

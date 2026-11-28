@@ -15,6 +15,7 @@ const server = app.listen(config.port, () => {
   console.log(`[heed] listening on http://localhost:${config.port}`);
   console.log(`[heed] data dir: ${config.dataDir}`);
   console.log(`[heed] SMS: ${ctx.sms.status}`);
+  console.log(ctx.vapid ? `[heed] Web Push: on (VAPID public key ${ctx.vapid.publicKey.slice(0, 12)}…, from DATA_DIR/vapid.json)` : "[heed] Web Push: unavailable");
   // First tick runs now, so anything that fell due while the server was down is delivered.
   scheduler.start();
   console.log("[heed] scheduler running (every 1 s)");

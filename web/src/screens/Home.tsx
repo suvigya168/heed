@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Contact, type Reminder } from "../api/client";
 import BottomBar from "../components/BottomBar";
+import NotificationsBanner from "../components/NotificationsBanner";
 import Button from "../components/Button";
 import Logo from "../components/Logo";
 import { Avatar, DemoBadge } from "../components/ui";
@@ -87,6 +88,8 @@ export default function Home() {
       <Button className="mt-5 w-full" onClick={() => navigate("/new?listen=1")} icon={<Mic className="h-5 w-5" />}>
         New Reminder
       </Button>
+
+      <NotificationsBanner />
 
       <section className="mt-6">
         <div className="mb-2 flex items-center justify-between">

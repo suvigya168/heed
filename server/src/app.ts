@@ -8,6 +8,7 @@ import { authRoutes } from "./routes/auth.js";
 import { eventRoutes } from "./routes/events.js";
 import { contactRoutes, userRoutes } from "./routes/contacts.js";
 import { meRoutes } from "./routes/me.js";
+import { pushRoutes } from "./routes/push.js";
 import { reminderRoutes } from "./routes/reminders.js";
 
 export function createApp(ctx: AppContext): Express {
@@ -29,6 +30,7 @@ export function createApp(ctx: AppContext): Express {
   app.use("/api/attempts", attemptRoutes(ctx));
   app.use("/api/incoming", incomingRoutes(ctx));
   app.use("/api/events", eventRoutes(ctx));
+  app.use("/api/push", pushRoutes(ctx));
 
   // Unknown API routes get a JSON 404, never the web app's HTML.
   app.use("/api", (_req, res) => {

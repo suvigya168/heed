@@ -19,6 +19,8 @@ import { AuthProvider, useAuth } from "./state/auth";
 import { LiveProvider } from "./state/live";
 import IncomingGate from "./components/IncomingGate";
 import Incoming from "./screens/Incoming";
+import IncomingLink from "./screens/IncomingLink";
+import ServiceWorkerBridge from "./components/ServiceWorkerBridge";
 import Pending from "./screens/Pending";
 import RingtoneSettings from "./screens/RingtoneSettings";
 
@@ -72,6 +74,7 @@ export default function App() {
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
           <IncomingGate />
+          <ServiceWorkerBridge />
           <ScreenTransition>
           <Routes>
             <Route path="/" element={<SignedOutOnly><GetStarted /></SignedOutOnly>} />
@@ -88,6 +91,7 @@ export default function App() {
             <Route path="/lab/audio" element={<RequireUser><AudioLab /></RequireUser>} />
             <Route path="/lab/delivery" element={<RequireUser><DeliveryLab /></RequireUser>} />
             <Route path="/incoming" element={<RequireUser><Incoming /></RequireUser>} />
+            <Route path="/incoming/:reminderId/:attemptId" element={<RequireUser><IncomingLink /></RequireUser>} />
             <Route path="/pending" element={<RequireUser><Pending /></RequireUser>} />
             <Route path="/settings/ringtone" element={<RequireUser><RingtoneSettings /></RequireUser>} />
             <Route path="*" element={<Navigate to="/" replace />} />

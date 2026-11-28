@@ -1,5 +1,6 @@
 import { BellRing, FlaskConical, LogOut, Trash2 } from "lucide-react";
 import { PRESETS } from "../lib/ringtone";
+import NotificationSettings from "../components/NotificationSettings";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type SelfUser } from "../api/client";
@@ -94,6 +95,8 @@ export default function Settings() {
           <ErrorNote>{error}</ErrorNote>
         </div>
       )}
+
+      <NotificationSettings />
 
       <button
         type="button"

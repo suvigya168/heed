@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, type Attempt, type Reminder } from "../api/client";
 import { useAuth } from "./auth";
+import { syncPush } from "../lib/push";
 
 export interface Incoming {
   current: { reminder: Reminder; attempt: Attempt } | null;
@@ -74,6 +75,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     }
     let es: EventSource | null = null;
     let cancelled = false;
+    void syncPush();
     (async () => {
       if (!reconciledThisLoad) {
         reconciledThisLoad = true;

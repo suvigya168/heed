@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type { AppContext } from "../context.js";
 import { next, type AttemptFacts, type EventType, type Status } from "../domain/transitions.js";
 import { HttpError } from "../lib/http.js";
+import { queuePush } from "../push/notify.js";
 import { attemptsFor, toReminderView, type AttemptRow, type ReminderRow } from "../repos/reminders.js";
 
 const ERROR_STATUS: Record<string, number> = { final: 409, stale_attempt: 409, attempt_closed: 409, attempt_active: 409 };
@@ -147,6 +148,8 @@ export function startNewAttempt(ctx: AppContext, reminderId: string, by: "sender
     return id;
   })();
   broadcastReminder(ctx, reminderId, by === "sender" ? { due: attemptId } : undefined);
+  // Ring again notifies the recipient's devices too; Listen is the recipient's own action, so no push.
+  if (by === "sender") queuePush(ctx, reminderId, attemptId);
   return attemptId;
 }
 

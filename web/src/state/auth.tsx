@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, api, type SelfUser } from "../api/client";
+import { forgetPushOnLogout } from "../lib/push";
 
 type AuthState =
   | { status: "loading" }
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       setSignedIn: (user, needsProfile) => setState({ status: "signedIn", user, needsProfile }),
       async logout() {
+        await forgetPushOnLogout();
         await api("/auth/logout", { method: "POST" });
         setState({ status: "signedOut" });
       },

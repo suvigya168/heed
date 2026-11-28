@@ -96,6 +96,9 @@ const MIGRATIONS: string[] = [
   /* 3: ringtone settings (JSON) that follow the user across devices */ `
   ALTER TABLE users ADD COLUMN ringtone TEXT;
   `,
+  /* 4: the honest reason behind an attempt's pushStatus (e.g. "1 of 2 devices accepted", "410 gone") */ `
+  ALTER TABLE delivery_attempts ADD COLUMN pushDetail TEXT;
+  `,
 ];
 
 export function openDb(file: string): DB {

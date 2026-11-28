@@ -66,8 +66,9 @@ The app starts and shows its main screen with none of these set.
 | `SMS_PROVIDER`, `SMS_API_KEY` | Send real OTP SMS through a provider | Demo OTP mode (code shown on screen) |
 | `PORT` | HTTP port | `8080` |
 | `DATA_DIR` | Where the database and audio are stored | `/data` (a Docker volume) |
+| `VAPID_SUBJECT` | Contact (`mailto:` or `https:`) sent to push services | A placeholder `mailto:` address |
 
-Features that need a key show a "key not set" message instead of failing. Web Push keys are generated automatically on first start.
+Features that need a key show a "key not set" message instead of failing. Web Push keys are generated automatically on first start, saved to `DATA_DIR/vapid.json`, and reused on every restart (they are never regenerated, so existing subscriptions keep working).
 
 ## Tech stack
 
@@ -118,6 +119,7 @@ Other outcomes: `Missed` (no answer in 45 s), `Ignored` (declined), `Interrupted
 ## Known limitations
 
 - **Background delivery.** Reminders are delivered reliably while the app is open. When the browser is closed, delivery depends on Web Push, which is best-effort and varies by phone and battery settings. A native Android app is the planned fix.
+- **Push needs HTTPS or localhost.** Opening Heed on a plain-HTTP LAN address (for example `http://192.168.1.5:8080`) works, but that browser cannot receive push notifications; the app says so. Incognito windows usually cannot receive push either. A push "sent" only means the push service accepted it; it is never counted as Delivered.
 - **Browser support.** Voice input needs Chrome or Edge, and Chrome's recognition uses an online service.
 - **Contacts.** Phone contacts can be picked on Android Chrome where supported; otherwise numbers are added manually.
 - **SMS in India.** Real OTP and invite SMS require provider setup and DLT registration, so the prototype defaults to demo OTP mode.
