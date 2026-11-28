@@ -13,7 +13,9 @@ RUN npm run build
 FROM node:22-bookworm-slim AS server
 WORKDIR /build/server
 COPY server/package.json server/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# better-sqlite3 ships prebuilt binaries for linux-x64/arm64 inside the package,
+# so no compiler is needed; skipping install scripts avoids a node-gyp rebuild.
+RUN npm ci --no-audit --no-fund --ignore-scripts
 COPY server/ ./
 RUN npm run build && npm prune --omit=dev
 

@@ -11,6 +11,7 @@ import {
   requestNotifications,
   type PermState,
 } from "../lib/permissions";
+import { useAuth } from "../state/auth";
 
 const BLOCKED_HELP = "Blocked. Tap the lock icon in the address bar to allow it.";
 
@@ -70,6 +71,7 @@ function PermissionRow(props: {
 
 export default function Permissions() {
   const navigate = useNavigate();
+  const auth = useAuth();
   const [mic, setMic] = useState<PermState>("unknown");
   const [notif, setNotif] = useState<PermState>(queryNotifications);
   const [sound, setSound] = useState<PermState>(querySound);
@@ -135,7 +137,7 @@ export default function Permissions() {
 
       <div className="flex-1" />
 
-      <Button className="mt-8 w-full" onClick={() => navigate("/home")}>
+      <Button className="mt-8 w-full" onClick={() => navigate(auth.state.status === "signedIn" ? "/home" : "/signup/phone")}>
         Continue
       </Button>
       <p className="mt-4 flex items-start gap-2 text-sm text-muted">

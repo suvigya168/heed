@@ -1,17 +1,66 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import Button from "./components/Button";
+import { ErrorNote, Spinner } from "./components/ui";
 import GetStarted from "./screens/GetStarted";
-import Permissions from "./screens/Permissions";
 import Home from "./screens/Home";
+import Otp from "./screens/Otp";
+import Permissions from "./screens/Permissions";
+import Phone from "./screens/Phone";
+import Profile from "./screens/Profile";
+import Settings from "./screens/Settings";
+import { AuthProvider, useAuth } from "./state/auth";
+
+/** Shown while the account loads, or when the server cannot be reached. */
+function Gate({ children }: { children: ReactNode }) {
+  const { state, refresh } = useAuth();
+  if (state.status === "loading") return <Spinner />;
+  if (state.status === "error") {
+    return (
+      <main className="flex flex-1 flex-col justify-center gap-4 px-6">
+        <ErrorNote>{state.message}</ErrorNote>
+        <Button onClick={() => void refresh()}>Try again</Button>
+      </main>
+    );
+  }
+  return <>{children}</>;
+}
+
+/** Signed-in screens. Sends signed-out users to the start, and new users to profile setup. */
+function RequireUser({ children, allowNoProfile = false }: { children: ReactNode; allowNoProfile?: boolean }) {
+  const { state } = useAuth();
+  const location = useLocation();
+  if (state.status !== "signedIn") return <Navigate to="/" replace />;
+  if (state.needsProfile && !allowNoProfile && location.pathname !== "/signup/profile") {
+    return <Navigate to="/signup/profile" replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Onboarding screens. Signed-in users skip straight past them. */
+function SignedOutOnly({ children }: { children: ReactNode }) {
+  const { state } = useAuth();
+  if (state.status === "signedIn") return <Navigate to={state.needsProfile ? "/signup/profile" : "/home"} replace />;
+  return <>{children}</>;
+}
 
 export default function App() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
-      <Routes>
-        <Route path="/" element={<GetStarted />} />
-        <Route path="/setup/permissions" element={<Permissions />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+    <AuthProvider>
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
+        <Gate>
+          <Routes>
+            <Route path="/" element={<SignedOutOnly><GetStarted /></SignedOutOnly>} />
+            <Route path="/setup/permissions" element={<Permissions />} />
+            <Route path="/signup/phone" element={<SignedOutOnly><Phone /></SignedOutOnly>} />
+            <Route path="/signup/otp" element={<SignedOutOnly><Otp /></SignedOutOnly>} />
+            <Route path="/signup/profile" element={<RequireUser allowNoProfile><Profile /></RequireUser>} />
+            <Route path="/home" element={<RequireUser><Home /></RequireUser>} />
+            <Route path="/settings" element={<RequireUser><Settings /></RequireUser>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Gate>
+      </div>
+    </AuthProvider>
   );
 }

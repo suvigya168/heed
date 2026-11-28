@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import express, { type ErrorRequestHandler, type Express } from "express";
+import type { AppContext } from "./context.js";
+import { HttpError } from "./lib/http.js";
+import { authRoutes } from "./routes/auth.js";
+import { meRoutes } from "./routes/me.js";
 
-export interface AppOptions {
-  publicDir: string;
-}
-
-export function createApp(opts: AppOptions): Express {
+export function createApp(ctx: AppContext): Express {
+  const publicDir = ctx.config.publicDir;
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", "loopback");
@@ -16,15 +17,18 @@ export function createApp(opts: AppOptions): Express {
     res.json({ ok: true, time: new Date().toISOString() });
   });
 
+  app.use("/api/auth", authRoutes(ctx));
+  app.use("/api/me", meRoutes(ctx));
+
   // Unknown API routes get a JSON 404, never the web app's HTML.
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "not_found" });
   });
 
   // Built web app. Hashed assets can be cached; index.html and sw.js must not be.
-  const indexHtml = path.join(opts.publicDir, "index.html");
+  const indexHtml = path.join(publicDir, "index.html");
   app.use(
-    express.static(opts.publicDir, {
+    express.static(publicDir, {
       index: false,
       setHeaders(res, filePath) {
         if (filePath.includes(`${path.sep}assets${path.sep}`)) {
@@ -51,10 +55,19 @@ export function createApp(opts: AppOptions): Express {
   });
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
-    console.error(err);
     if (res.headersSent) return;
-    const status = typeof err?.status === "number" ? err.status : 500;
-    res.status(status).json({ error: status === 500 ? "server_error" : "bad_request" });
+    if (err instanceof HttpError) {
+      if (typeof err.extra.retryAfterSec === "number") res.setHeader("Retry-After", String(err.extra.retryAfterSec));
+      res.status(err.status).json({ error: err.code, message: err.message, ...err.extra });
+      return;
+    }
+    // Malformed JSON and oversized bodies arrive from express.json() with a 4xx status.
+    const status = typeof err?.status === "number" && err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status === 500) console.error(err);
+    res.status(status).json({
+      error: status === 500 ? "server_error" : "bad_request",
+      message: status === 500 ? "Something went wrong." : "Invalid request.",
+    });
   };
   app.use(onError);
 
