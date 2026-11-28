@@ -1,7 +1,27 @@
+# Dependencies and builds
 node_modules/
 dist/
+
+# Runtime data (DATA_DIR): database, keys, audio, photos. Never commit any of it.
 data/
+**/data/
+vapid.json
+secrets.json
+*.db
+*.db-shm
+*.db-wal
+audio/
+photos/
+tmp/
+*.webm
+*.ogg
+*.m4a
+*.mp3
+*.wav
+
+# Environment and local settings
 .env
+.env.*
 *.log
 .DS_Store
 .claude/settings.local.json
