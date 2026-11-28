@@ -11,12 +11,25 @@ import { formatRing, ringRemainingMs, serverNowFrom } from "../lib/ring";
 import { DEFAULT_RINGTONE, Ringer, vibratePattern, type RingtoneSettings } from "../lib/ringtone";
 import { SpeechSession, getRecognitionCtor, type SpeechLang } from "../lib/speech";
 import { useAuth } from "../state/auth";
+import { flushSync } from "react-dom";
 import { useLive } from "../state/live";
 
 type Result = "heeded" | "ignored" | "missed" | "ended";
 interface Session {
   reminder: Reminder;
   attempt: Attempt;
+}
+
+/**
+ * Runs a state change inside a View Transition so the sender avatar morphs from
+ * the ringing screen into the playback header. Falls back to an instant change
+ * where unsupported or when reduced motion is on.
+ */
+function morph(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!doc.startViewTransition || reduce) return update();
+  doc.startViewTransition(() => flushSync(update));
 }
 
 /** Attempts whose "shown" was already sent from this tab (survives re-renders and StrictMode remounts). */
@@ -87,7 +100,11 @@ export default function Incoming() {
             })
           : api<{ reminder: Reminder }>(`/attempts/${session.attempt.id}/${action}`, { method: "POST" }));
         const a = attemptOf(res.reminder, session.attempt.id);
-        if (a) setSession({ reminder: res.reminder, attempt: a });
+        if (a) {
+          const next = { reminder: res.reminder, attempt: a };
+          if (action === "accept") morph(() => setSession(next));
+          else setSession(next);
+        }
         return res.reminder;
       } catch (e) {
         setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -308,14 +325,14 @@ export default function Incoming() {
     return (
       <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-20 text-center">
         {result === "heeded" ? (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-success text-white">
-            <Check className="h-14 w-14" strokeWidth={3} />
+          <div className="pop-in flex h-24 w-24 items-center justify-center rounded-full bg-success text-white">
+            <Check className="tick-draw h-14 w-14" strokeWidth={3} aria-hidden="true" />
           </div>
         ) : (
           <CheckCircle2 className={`h-20 w-20 ${v.tone}`} />
         )}
-        <h1 className="mt-6 text-3xl font-extrabold">{v.title}</h1>
-        <p className="mt-3 text-lg">{v.body}</p>
+        <h1 className="rise-in mt-6 text-3xl font-extrabold">{v.title}</h1>
+        <p className="rise-in-2 mt-3 text-lg">{v.body}</p>
         {result === "heeded" && <p className="mt-2 max-w-xs text-sm text-muted">The reminder has been acknowledged and marked as Heeded.</p>}
         <div className="flex-1" />
         <Button className="mt-10 w-full" onClick={() => navigate("/home", { replace: true })}>
@@ -345,8 +362,8 @@ export default function Incoming() {
 
   if (ringing) {
     return (
-      <main className="flex flex-1 flex-col items-center px-6 pb-10 pt-14 text-center">
-        <div className="ring-pulse rounded-full">
+      <main className="incoming-enter flex flex-1 flex-col items-center px-6 pb-10 pt-14 text-center">
+        <div className="ring-pulse rounded-full" style={{ viewTransitionName: "sender-avatar" }}>
           <Avatar name={senderName} size={112} />
         </div>
         <h1 className="mt-6 text-3xl font-extrabold">{senderName}</h1>
@@ -356,7 +373,7 @@ export default function Incoming() {
           <Volume2 className="h-4 w-4" /> Message: {mmss(reminder.durationMs)}
         </p>
         <p className="mt-6 font-mono text-xl font-semibold" aria-live="polite">
-          Ringing… {formatRing(remaining)}
+          Ringing… <span key={formatRing(remaining)} className="tick-in tabular-nums">{formatRing(remaining)}</span>
         </p>
         {soundBlocked && (
           <button
@@ -410,7 +427,9 @@ export default function Incoming() {
         <button type="button" onClick={() => void leave()} className="-ml-2 rounded-full p-2 hover:bg-peach/40" aria-label="Leave">
           <ChevronLeft className="h-6 w-6" />
         </button>
-        <Avatar name={senderName} size={40} />
+        <span className="rounded-full" style={{ viewTransitionName: "sender-avatar" }}>
+          <Avatar name={senderName} size={40} />
+        </span>
         <div>
           <p className="font-bold leading-tight">{senderName}</p>
           <p className="text-xs text-muted">Voice reminder</p>

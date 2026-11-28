@@ -5,7 +5,8 @@ import { filterHistory, type HistoryTab } from "../lib/history";
 import { useLive } from "../state/live";
 import Button from "./Button";
 import ReminderCard from "./ReminderCard";
-import { ErrorNote, Spinner } from "./ui";
+import { SkeletonList } from "./Skeleton";
+import { ErrorNote } from "./ui";
 
 /** All / Sent / Received list, newest first, live-updated. `withUserId` limits it to one contact. */
 export default function HistoryList({ withUserId, emptyAction }: { withUserId?: string; emptyAction?: () => void }) {
@@ -56,7 +57,7 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
             </Button>
           </div>
         ) : !shown ? (
-          <Spinner label="Loading history" />
+          <SkeletonList label="Loading history" />
         ) : shown.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-peach">

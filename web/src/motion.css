@@ -1,0 +1,259 @@
+/* ---- Motion ----
+   Rules: CSS only; 150-300 ms for transitions; only transform and opacity are
+   animated (the compositor runs them, so a busy main thread cannot stutter
+   them, and nothing ever blocks input); everything is switched off for
+   prefers-reduced-motion at the end of this file. */
+
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Screens fade in and rise slightly on every route change. */
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "backwards", not "both": once finished, no transform is left on the wrapper,
+   so position:fixed dialogs inside a screen stay pinned to the viewport. */
+.screen-enter {
+  animation: screen-enter var(--motion-base) var(--ease-out) backwards;
+}
+
+/* The incoming screen slides up like a call. */
+@keyframes incoming-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.incoming-enter {
+  animation: incoming-up var(--motion-slow) var(--ease-out) backwards;
+}
+
+/* Buttons: colour changes ease, and they press down slightly while held. */
+button {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    opacity: 0.92;
+  }
+}
+
+/* Level bars pulse while recording. */
+@keyframes rec-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.rec-bar {
+  animation: rec-bar 700ms ease-in-out infinite;
+}
+
+/* Ring pulse: an expanding, fading ring on a pseudo-element
+   (transform + opacity only; the old box-shadow version repainted every frame). */
+@keyframes ring-wave {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+.ring-pulse {
+  position: relative;
+  isolation: isolate;
+}
+.ring-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 3px solid var(--orange);
+  pointer-events: none;
+  animation: ring-wave 1.4s var(--ease-out) infinite;
+  z-index: -1;
+}
+
+/* The incoming banner: a soft glow that breathes (opacity only). */
+@keyframes banner-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.18;
+  }
+}
+.banner-pulse {
+  position: relative;
+}
+.banner-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: banner-glow 1.6s ease-in-out infinite;
+}
+
+/* Heeded: the circle pops in, the tick draws itself, then the text rises. */
+@keyframes pop-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in var(--motion-slow) var(--ease-out) backwards;
+}
+.tick-draw path,
+.tick-draw polyline {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: draw var(--motion-slow) var(--ease-out) 150ms forwards;
+}
+.rise-in {
+  animation: rise-in var(--motion-base) var(--ease-out) 200ms backwards;
+}
+.rise-in-2 {
+  animation: rise-in var(--motion-base) var(--ease-out) 300ms backwards;
+}
+
+/* Skeleton placeholders while lists load: a light sweep moved with transform. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 0.75rem;
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 60%, transparent), transparent);
+  animation: sweep 1.2s ease-in-out infinite;
+}
+
+/* Countdown: each new value fades in quickly. */
+@keyframes tick-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tick-in {
+  display: inline-block;
+  animation: tick-in var(--motion-fast) var(--ease-out);
+}
+
+/* Bottom bar: the active indicator slides between items. */
+.nav-indicator {
+  transition:
+    transform var(--motion-slow) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
+}
+
+/* Shared avatar between the ringing screen and playback (View Transitions API, where supported). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+}
+::view-transition-group(sender-avatar) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+/* ---- Reduced motion: everything off, in both themes ----
+   Things appear in their final state; nothing moves. The ring keeps a still,
+   visible outline so the incoming screen is still obvious. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+  .ring-pulse::after {
+    animation: none !important;
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+  .banner-pulse::after,
+  .skeleton::after {
+    animation: none !important;
+    opacity: 0;
+  }
+  .tick-draw path,
+  .tick-draw polyline {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

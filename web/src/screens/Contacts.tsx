@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Contact, type MatchResult } from "../api/client";
 import Button from "../components/Button";
-import { Avatar, BackHeader, ErrorNote, Spinner, formatPhone } from "../components/ui";
+import { Avatar, BackHeader, ErrorNote, formatPhone } from "../components/ui";
 import { contactPickerSupported, pickContacts } from "../lib/contactPicker";
+import { SkeletonList } from "../components/Skeleton";
 import { invite } from "../lib/invite";
 
 const EXPLAINED_KEY = "heed.contactsExplained";
@@ -302,7 +303,7 @@ export default function Contacts() {
               <Button variant="outline" className="w-full" onClick={() => void load()}>Try again</Button>
             </div>
           ) : !contacts ? (
-            <Spinner label="Loading contacts" />
+            <div className="mt-6"><SkeletonList label="Loading contacts" /></div>
           ) : contacts.length === 0 ? (
             <section className="flex flex-1 flex-col items-center justify-center text-center">
               <UserPlus className="h-10 w-10 text-orange" />

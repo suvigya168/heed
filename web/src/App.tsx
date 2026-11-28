@@ -20,6 +20,7 @@ import Settings from "./screens/Settings";
 import { AuthProvider, useAuth } from "./state/auth";
 import { LiveProvider } from "./state/live";
 import IncomingGate from "./components/IncomingGate";
+import BottomBar, { BOTTOM_BAR_PATHS } from "./components/BottomBar";
 import OfflineBanner from "./components/OfflineBanner";
 import ThemeSync from "./components/ThemeSync";
 import Incoming from "./screens/Incoming";
@@ -59,6 +60,14 @@ function SignedOutOnly({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   if (state.status === "signedIn") return <Navigate to={state.needsProfile ? "/signup/profile" : "/home"} replace />;
   return <>{children}</>;
+}
+
+/** The bottom bar lives outside the screen transition, so it stays put and its indicator slides. */
+function ShellBottomBar() {
+  const { pathname } = useLocation();
+  const { state } = useAuth();
+  if (state.status !== "signedIn" || state.needsProfile) return null;
+  return BOTTOM_BAR_PATHS.some((re) => re.test(pathname)) ? <BottomBar /> : null;
 }
 
 /** Re-keys on each path so the screen-enter CSS animation plays on every screen change. */
@@ -105,6 +114,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </ScreenTransition>
+          <ShellBottomBar />
         </Gate>
       </div>
       </LiveProvider>

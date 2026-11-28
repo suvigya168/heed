@@ -487,8 +487,8 @@ export default function NewReminder() {
     const who = created?.recipient.displayName ?? draft.recipient?.name ?? "them";
     return (
       <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-16 text-center">
-        <CheckCircle2 className="h-20 w-20 text-sage-ink" />
-        <h1 className="mt-5 text-3xl font-extrabold">Scheduled</h1>
+        <CheckCircle2 className="pop-in h-20 w-20 text-sage-ink" />
+        <h1 className="rise-in mt-5 text-3xl font-extrabold">Scheduled</h1>
         {created ? (
           <p className="mt-3 text-lg">
             “{created.title}” for <strong>{draft.recipient?.name ?? who}</strong>, {formatWhen(created.scheduledAt)}.

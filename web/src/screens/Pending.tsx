@@ -2,12 +2,12 @@ import { BellRing, Check, Mic, Play } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError, api, audioUrl, type Reminder } from "../api/client";
-import BottomBar from "../components/BottomBar";
 import Button from "../components/Button";
 import Player from "../components/Player";
 import StatusChip from "../components/StatusChip";
-import { BackHeader, ErrorNote, Spinner } from "../components/ui";
+import { BackHeader, ErrorNote } from "../components/ui";
 import { formatWhen } from "../lib/format";
+import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
 
 type Tab = "me" | "sent";
@@ -128,7 +128,7 @@ export default function Pending() {
               Try again
             </Button>
           ) : (
-            <Spinner label="Loading" />
+            <SkeletonList label="Loading Pending" />
           )
         ) : list.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -200,7 +200,6 @@ export default function Pending() {
           </ul>
         )}
       </section>
-      <BottomBar />
     </main>
   );
 }

@@ -2,7 +2,6 @@ import { Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, type Contact } from "../api/client";
-import BottomBar from "../components/BottomBar";
 import Button from "../components/Button";
 import HistoryList from "../components/HistoryList";
 import { Avatar, BackHeader, ErrorNote, Spinner } from "../components/ui";
@@ -68,7 +67,6 @@ export default function ContactHistory() {
         </Button>
       </div>
       <HistoryList withUserId={userId} emptyAction={newForContact} />
-      <BottomBar />
     </main>
   );
 }

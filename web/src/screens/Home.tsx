@@ -2,13 +2,13 @@ import { Mic, Settings as SettingsIcon, UserPlus, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Contact, type Reminder } from "../api/client";
-import BottomBar from "../components/BottomBar";
 import NotificationsBanner from "../components/NotificationsBanner";
 import Button from "../components/Button";
 import Logo from "../components/Logo";
 import { Avatar, DemoBadge } from "../components/ui";
 import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
+import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
 
 function greeting(hour: number): string {
@@ -114,7 +114,7 @@ export default function Home() {
             </button>
           </p>
         ) : !upcoming ? (
-          <p className="text-sm text-muted">Loading…</p>
+          <SkeletonList rows={2} label="Loading" />
         ) : shownUpcoming.length === 0 ? (
           <p className="text-sm text-muted">Nothing scheduled. Tap New Reminder and say who and when.</p>
         ) : (
@@ -128,7 +128,9 @@ export default function Home() {
                     To {r.recipient.displayName} · {formatWhen(r.scheduledAt)}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs font-semibold text-orange-dark">{countdown(r.scheduledAt - serverNow)}</span>
+                <span className="shrink-0 text-xs font-semibold text-orange-dark tabular-nums" aria-live="off">
+                  <span key={countdown(r.scheduledAt - serverNow)} className="tick-in">{countdown(r.scheduledAt - serverNow)}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -152,7 +154,7 @@ export default function Home() {
             </button>
           </p>
         ) : !contacts ? (
-          <p className="text-sm text-muted">Loading…</p>
+          <SkeletonList rows={2} label="Loading" />
         ) : onHeed.length === 0 ? (
           <button
             type="button"
@@ -185,7 +187,6 @@ export default function Home() {
       </section>
 
       <div className="flex-1" />
-      <BottomBar />
     </main>
   );
 }

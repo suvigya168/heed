@@ -27,7 +27,7 @@ export default function IncomingGate() {
     <button
       type="button"
       onClick={() => navigate("/incoming")}
-      className="ring-pulse sticky top-0 z-40 flex w-full items-center gap-3 bg-accent px-4 py-3 text-left text-on-accent"
+      className="banner-pulse sticky top-0 z-40 flex w-full items-center gap-3 bg-accent px-4 py-3 text-left text-on-accent"
     >
       <PhoneIncoming className="h-5 w-5" />
       <span className="flex-1 font-semibold">Incoming reminder from {from}</span>
