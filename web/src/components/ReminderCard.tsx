@@ -17,7 +17,7 @@ export default function ReminderCard({ r }: { r: Reminder }) {
   const from = r.sender.displayName ?? "Someone";
   const to = r.recipient.displayName ?? "Someone";
   return (
-    <li className="rounded-2xl border border-line bg-white">
+    <li className="rounded-2xl border border-line bg-surface">
       <div className="flex items-start gap-3 p-3">
         <button
           type="button"
@@ -26,7 +26,7 @@ export default function ReminderCard({ r }: { r: Reminder }) {
           aria-label={`Open details for ${r.title}`}
         >
           <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${r.role === "sent" ? "bg-peach" : "bg-sage/30"}`}>
-            {r.role === "sent" ? <ArrowUpRight className="h-5 w-5 text-orange-dark" /> : <ArrowDownLeft className="h-5 w-5 text-[#3d5232]" />}
+            {r.role === "sent" ? <ArrowUpRight className="h-5 w-5 text-orange-dark" /> : <ArrowDownLeft className="h-5 w-5 text-sage-ink" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{r.title}</span>
@@ -37,7 +37,7 @@ export default function ReminderCard({ r }: { r: Reminder }) {
               {formatWhen(r.scheduledAt)} · {mmss(r.durationMs)}
               {attempts > 1 ? ` · ${attempts} attempts` : ""}
             </span>
-            {r.heededAt && <span className="block text-xs font-semibold text-[#3d5232]">Heeded {formatWhen(r.heededAt)}</span>}
+            {r.heededAt && <span className="block text-xs font-semibold text-sage-ink">Heeded {formatWhen(r.heededAt)}</span>}
           </span>
         </button>
         <div className="flex flex-col items-end gap-2">

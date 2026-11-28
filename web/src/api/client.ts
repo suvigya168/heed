@@ -19,6 +19,7 @@ export interface SelfUser {
   authMode: "demo" | "verified";
   createdAt: number;
   ringtone: RingtoneSettings;
+  theme: "system" | "light" | "dark";
 }
 
 export type SmsMode = "demo" | "not_configured" | "live";

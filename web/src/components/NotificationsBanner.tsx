@@ -18,7 +18,7 @@ export default function NotificationsBanner() {
 
   if (state === "off") {
     return (
-      <div className="mt-4 flex items-start gap-3 rounded-2xl border border-orange/40 bg-white p-4">
+      <div className="mt-4 flex items-start gap-3 rounded-2xl border border-orange/40 bg-surface p-4">
         <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">Get alerted when a reminder arrives</p>

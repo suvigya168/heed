@@ -99,6 +99,9 @@ const MIGRATIONS: string[] = [
   /* 4: the honest reason behind an attempt's pushStatus (e.g. "1 of 2 devices accepted", "410 gone") */ `
   ALTER TABLE delivery_attempts ADD COLUMN pushDetail TEXT;
   `,
+  /* 5: appearance preference (system / light / dark), stored on the account */ `
+  ALTER TABLE users ADD COLUMN theme TEXT;
+  `,
 ];
 
 export function openDb(file: string): DB {

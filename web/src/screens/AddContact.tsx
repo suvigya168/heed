@@ -78,8 +78,8 @@ export default function AddContact() {
             <ErrorNote>That is your own number.</ErrorNote>
           ) : (
             <>
-              <div className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
-                {result.onHeed ? <CheckCircle2 className="h-7 w-7 text-sage" /> : <UserRound className="h-7 w-7 text-muted" />}
+              <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+                {result.onHeed ? <CheckCircle2 className="h-7 w-7 text-sage-ink" /> : <UserRound className="h-7 w-7 text-muted" />}
                 <div>
                   <p className="font-semibold">{formatPhone(result.phone)}</p>
                   <p className="text-sm text-muted">

@@ -30,7 +30,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+    <p className="flex items-start gap-2 rounded-xl bg-danger-bg px-3 py-2 text-sm text-danger-ink" role="alert">
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{children}</span>
     </p>
@@ -94,7 +94,7 @@ export function TextField(props: {
         autoFocus={props.autoFocus}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
-        className="h-12 w-full rounded-xl border border-line bg-white px-4 text-base outline-none focus:border-orange"
+        className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-orange"
       />
     </label>
   );

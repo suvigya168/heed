@@ -43,14 +43,14 @@ function PermissionRow(props: {
   const { icon, title, description, state, unsupportedText, busy, onRequest } = props;
   const done = state === "granted";
   const status = stateText(state, unsupportedText);
-  const tone = state === "granted" ? "text-sage" : state === "unknown" ? "text-muted" : "text-orange-dark";
+  const tone = state === "granted" ? "text-sage-ink" : state === "unknown" ? "text-muted" : "text-orange-dark";
   return (
     <button
       type="button"
       onClick={onRequest}
       disabled={busy || done || state === "unsupported"}
       aria-pressed={done}
-      className="flex w-full items-start gap-4 rounded-2xl border border-line bg-white p-4 text-left disabled:cursor-default"
+      className="flex w-full items-start gap-4 rounded-2xl border border-line bg-surface p-4 text-left disabled:cursor-default"
     >
       <span className="mt-0.5 text-charcoal">{icon}</span>
       <span className="flex-1">
@@ -60,7 +60,7 @@ function PermissionRow(props: {
       </span>
       <span
         className={`mt-0.5 flex h-6 w-6 items-center justify-center rounded-md border-2 ${
-          done ? "border-sage bg-sage text-white" : "border-charcoal/40"
+          done ? "border-success bg-success text-white" : "border-charcoal/40"
         }`}
         aria-hidden="true"
       >

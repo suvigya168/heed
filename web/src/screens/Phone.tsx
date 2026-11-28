@@ -58,7 +58,7 @@ export default function Phone() {
               value={country}
               onChange={(e) => setCountry(e.target.value.replace(/[^\d+]/g, "").slice(0, 5))}
               inputMode="tel"
-              className="h-12 w-full rounded-xl border border-line bg-white px-3 text-base outline-none focus:border-orange"
+              className="h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-orange"
             />
           </label>
           <label htmlFor="num" className="flex-1">
@@ -71,7 +71,7 @@ export default function Phone() {
               autoComplete="tel-national"
               placeholder="98765 43210"
               autoFocus
-              className="h-12 w-full rounded-xl border border-line bg-white px-4 text-base outline-none focus:border-orange"
+              className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-orange"
             />
           </label>
         </div>

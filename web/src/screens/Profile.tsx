@@ -36,7 +36,7 @@ export default function Profile() {
       <h1 className="text-2xl font-bold">Set up your profile</h1>
       <p className="mt-2 text-muted">People you remind will see this name.</p>
 
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
         <Avatar name={trimmed || null} size={52} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{trimmed || "Your name"}</p>

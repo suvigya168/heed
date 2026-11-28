@@ -45,7 +45,7 @@ function StepDots({ step }: { step: 1 | 2 | 3 }) {
         <span
           key={n}
           className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${
-            n === step ? "bg-orange text-white" : n < step ? "bg-sage text-white" : "bg-white text-muted"
+            n === step ? "bg-accent text-on-accent" : n < step ? "bg-success text-white" : "bg-surface text-muted"
           }`}
         >
           {n < step ? <Check className="h-4 w-4" /> : n}
@@ -221,7 +221,7 @@ function SayWhoAndWhen(props: {
             onClick={() => update({ lang: code })}
             aria-pressed={draft.lang === code}
             className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
-              draft.lang === code ? "border-orange bg-peach text-orange-dark" : "border-line bg-white"
+              draft.lang === code ? "border-orange bg-peach text-orange-dark" : "border-line bg-surface"
             }`}
           >
             {label}
@@ -233,7 +233,7 @@ function SayWhoAndWhen(props: {
         <button
           type="button"
           onClick={() => (listening ? session.current?.stop() : startListening())}
-          className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lg ${listening ? "bg-orange-dark" : "bg-orange"} ${
+          className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lg ${listening ? "bg-accent" : "bg-orange"} ${
             listening ? "ring-8 ring-peach" : ""
           }`}
           aria-label={listening ? "Stop listening" : "Start listening"}
@@ -280,7 +280,7 @@ function SayWhoAndWhen(props: {
 
       {/* Chips: what was understood so far. Each can be edited. */}
       <div className="mt-5 space-y-2">
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2">
+        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2">
           <User className="h-5 w-5 text-muted" />
           <span className="text-sm text-muted">To</span>
           <span className="flex-1 truncate font-semibold">{draft.recipient?.name ?? "—"}</span>
@@ -288,7 +288,7 @@ function SayWhoAndWhen(props: {
             <Pencil className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2">
+        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2">
           <Calendar className="h-5 w-5 text-muted" />
           <span className="text-sm text-muted">When</span>
           <span className="flex-1 truncate font-semibold">{whenLabel(draft.when) || "—"}</span>
@@ -309,7 +309,7 @@ function SayWhoAndWhen(props: {
                 type="button"
                 onClick={() => choosePerson(c)}
                 className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
-                  draft.recipient?.userId === c.userId ? "border-orange bg-peach" : "border-line bg-white"
+                  draft.recipient?.userId === c.userId ? "border-orange bg-peach" : "border-line bg-surface"
                 }`}
               >
                 {c.name}
@@ -329,7 +329,7 @@ function SayWhoAndWhen(props: {
       )}
 
       {showForm && (
-        <div className="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4">
+        <div className="mt-4 space-y-3 rounded-2xl border border-line bg-surface p-4">
           <label htmlFor="nr-to" className="block">
             <span className="mb-1 block text-sm font-semibold">To</span>
             <select
@@ -339,7 +339,7 @@ function SayWhoAndWhen(props: {
                 const c = contacts.find((x) => x.userId === e.target.value);
                 if (c) choosePerson(c);
               }}
-              className="h-12 w-full rounded-xl border border-line bg-white px-3"
+              className="h-12 w-full rounded-xl border border-line bg-surface px-3"
             >
               <option value="" disabled>
                 Choose a contact
@@ -487,7 +487,7 @@ export default function NewReminder() {
     const who = created?.recipient.displayName ?? draft.recipient?.name ?? "them";
     return (
       <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-16 text-center">
-        <CheckCircle2 className="h-20 w-20 text-sage" />
+        <CheckCircle2 className="h-20 w-20 text-sage-ink" />
         <h1 className="mt-5 text-3xl font-extrabold">Scheduled</h1>
         {created ? (
           <p className="mt-3 text-lg">
@@ -566,7 +566,7 @@ export default function NewReminder() {
       ) : (
         <section className="flex flex-1 flex-col">
           <h1 className="mt-5 text-2xl font-bold">Review &amp; Schedule</h1>
-          <div className="mt-5 space-y-3 rounded-3xl border border-line bg-white p-5">
+          <div className="mt-5 space-y-3 rounded-3xl border border-line bg-surface p-5">
             <div className="flex items-start gap-3">
               <User className="mt-0.5 h-5 w-5 text-muted" />
               <div>

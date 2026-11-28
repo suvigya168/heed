@@ -12,6 +12,7 @@ export interface User {
   authMode: AuthMode;
   createdAt: number;
   ringtone: string | null;
+  theme: string | null;
 }
 
 /** Ringtone settings. The sound itself is synthesised in the browser; only these numbers are stored. */
@@ -34,7 +35,7 @@ export function getUserByPhone(db: DB, phone: string): User | undefined {
 }
 
 export function createUser(db: DB, phone: string, authMode: AuthMode, now: number): User {
-  const user: User = { id: crypto.randomUUID(), phone, displayName: null, photoPath: null, authMode, createdAt: now, ringtone: null };
+  const user: User = { id: crypto.randomUUID(), phone, displayName: null, photoPath: null, authMode, createdAt: now, ringtone: null, theme: null };
   db.prepare(
     "INSERT INTO users (id, phone, displayName, photoPath, authMode, createdAt) VALUES (@id, @phone, @displayName, @photoPath, @authMode, @createdAt)",
   ).run(user);
@@ -43,6 +44,13 @@ export function createUser(db: DB, phone: string, authMode: AuthMode, now: numbe
 
 export function setDisplayName(db: DB, id: string, displayName: string): void {
   db.prepare("UPDATE users SET displayName = ? WHERE id = ?").run(displayName, id);
+}
+
+export const THEMES = ["system", "light", "dark"] as const;
+export type Theme = (typeof THEMES)[number];
+
+export function setTheme(db: DB, id: string, theme: Theme): void {
+  db.prepare("UPDATE users SET theme = ? WHERE id = ?").run(theme, id);
 }
 
 export function setRingtone(db: DB, id: string, ringtone: Ringtone): void {
@@ -69,5 +77,6 @@ export function toSelfView(user: User) {
     authMode: user.authMode,
     createdAt: user.createdAt,
     ringtone: parseRingtone(user.ringtone),
+    theme: (THEMES as readonly string[]).includes(user.theme ?? "") ? (user.theme as Theme) : "system",
   };
 }

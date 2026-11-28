@@ -94,14 +94,14 @@ export default function RingtoneSettings() {
             type="button"
             onClick={() => change({ preset: p.id }, true)}
             aria-pressed={s.preset === p.id}
-            className={`rounded-2xl border px-3 py-3 font-semibold ${s.preset === p.id ? "border-orange bg-peach text-orange-dark" : "border-line bg-white"}`}
+            className={`rounded-2xl border px-3 py-3 font-semibold ${s.preset === p.id ? "border-orange bg-peach text-orange-dark" : "border-line bg-surface"}`}
           >
             {p.label}
           </button>
         ))}
       </div>
 
-      <div className="mt-6 space-y-5 rounded-3xl border border-line bg-white p-5">
+      <div className="mt-6 space-y-5 rounded-3xl border border-line bg-surface p-5">
         <Slider id="rt-pitch" label="Pitch" value={s.pitch} min={-6} max={6} step={1} display={s.pitch === 0 ? "Normal" : `${s.pitch > 0 ? "+" : ""}${s.pitch}`} onChange={(v) => change({ pitch: v })} onCommit={() => void preview()} />
         <Slider id="rt-speed" label="Speed" value={s.speed} min={0.5} max={2} step={0.25} display={`${s.speed}x`} onChange={(v) => change({ speed: v })} onCommit={() => void preview()} />
         <Slider id="rt-pattern" label="Rings before a pause" value={s.pattern} min={1} max={4} step={1} display={String(s.pattern)} onChange={(v) => change({ pattern: v })} onCommit={() => void preview()} />
@@ -115,7 +115,7 @@ export default function RingtoneSettings() {
       <div className="mt-4 space-y-2">
         {error && <ErrorNote>{error}</ErrorNote>}
         {status && (
-          <p className="text-sm text-[#3d5232]" role="status">
+          <p className="text-sm text-sage-ink" role="status">
             {status}
           </p>
         )}

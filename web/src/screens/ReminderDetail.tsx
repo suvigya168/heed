@@ -15,10 +15,10 @@ type Tab = "timeline" | "attempts" | "details";
 const DOT: Partial<Record<TimelineEvent["kind"], string>> = {
   Heeded: "bg-sage",
   Played: "bg-orange",
-  Missed: "bg-red-400",
-  Interrupted: "bg-orange-dark",
+  Missed: "bg-danger",
+  Interrupted: "bg-accent",
   Ignored: "bg-muted",
-  Delivered: "bg-[#6b8fb3]",
+  Delivered: "bg-info",
 };
 
 function time(ms: number | null): string {
@@ -35,7 +35,7 @@ function AttemptRow({ a }: { a: Attempt }) {
     ["Ended", time(a.closedAt)],
   ];
   return (
-    <li className="rounded-2xl border border-line bg-white p-4">
+    <li className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between">
         <p className="font-semibold">
           Attempt {a.attemptNo} <span className="font-normal text-muted">· {by}</span>
@@ -131,7 +131,7 @@ export default function ReminderDetail() {
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
       <BackHeader title="Reminder Detail" />
-      <section className="mt-4 rounded-2xl border border-line bg-white p-4">
+      <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-start gap-3">
           <Mic className="mt-0.5 h-5 w-5 text-orange" />
           <div className="min-w-0 flex-1">
@@ -157,7 +157,7 @@ export default function ReminderDetail() {
           </div>
         )}
         {notice && (
-          <p className="mt-3 text-sm font-semibold text-[#3d5232]" role="status">
+          <p className="mt-3 text-sm font-semibold text-sage-ink" role="status">
             {notice}
           </p>
         )}
@@ -168,7 +168,7 @@ export default function ReminderDetail() {
         )}
       </section>
 
-      <div className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-white p-1" role="tablist">
+      <div className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-surface p-1" role="tablist">
         {(["timeline", "attempts", "details"] as Tab[]).map((t) => (
           <button
             key={t}
@@ -176,7 +176,7 @@ export default function ReminderDetail() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === t ? "bg-orange text-white" : ""}`}
+            className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === t ? "bg-accent text-on-accent" : ""}`}
           >
             {t}
           </button>
@@ -210,7 +210,7 @@ export default function ReminderDetail() {
       )}
 
       {tab === "details" && (
-        <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border border-line bg-white p-4 text-sm">
+        <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
           <dt className="text-muted">From</dt>
           <dd>{r.sender.displayName}</dd>
           <dt className="text-muted">To</dt>

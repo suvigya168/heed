@@ -75,6 +75,23 @@ describe("ringtone settings on the account", () => {
   });
 });
 
+describe("appearance (theme) on the account", () => {
+  it("defaults to system, saves light/dark/system, rejects anything else, and is per user", async () => {
+    expect((await request(s.app).get("/api/me").set("Cookie", b)).body.user.theme).toBe("system");
+    for (const theme of ["dark", "light", "system"]) {
+      const res = await request(s.app).patch("/api/me").set("Cookie", b).send({ theme });
+      expect(res.status).toBe(200);
+      expect(res.body.user.theme).toBe(theme);
+    }
+    await request(s.app).patch("/api/me").set("Cookie", b).send({ theme: "dark" });
+    const otherDevice = await signUp(s, B);
+    expect((await request(s.app).get("/api/me").set("Cookie", otherDevice)).body.user.theme).toBe("dark");
+    expect((await request(s.app).get("/api/me").set("Cookie", a)).body.user.theme).toBe("system");
+    expect((await request(s.app).patch("/api/me").set("Cookie", b).send({ theme: "neon" })).status).toBe(400);
+    expect((await request(s.app).get("/api/me").set("Cookie", b)).body.user.displayName).toBe("Bilal");
+  });
+});
+
 describe("interrupt on refresh (reconcile on load)", () => {
   it("a refresh mid-playback marks the attempt Interrupted", async () => {
     const { id, attemptId } = await due();

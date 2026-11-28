@@ -91,7 +91,7 @@ export default function Pending() {
   return (
     <main className="flex flex-1 flex-col px-6 pt-6">
       <BackHeader title="Pending" to="/home" />
-      <div className="mt-4 grid grid-cols-2 gap-2 rounded-full bg-white p-1" role="tablist">
+      <div className="mt-4 grid grid-cols-2 gap-2 rounded-full bg-surface p-1" role="tablist">
         {(
           [
             ["me", `For me${forMe ? ` (${forMe.length})` : ""}`],
@@ -104,7 +104,7 @@ export default function Pending() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-full py-2 text-sm font-semibold ${tab === t ? "bg-orange text-white" : "text-charcoal"}`}
+            className={`rounded-full py-2 text-sm font-semibold ${tab === t ? "bg-accent text-on-accent" : "text-charcoal"}`}
           >
             {label}
           </button>
@@ -115,7 +115,7 @@ export default function Pending() {
       <div className="mt-3 space-y-2">
         {error && <ErrorNote>{error}</ErrorNote>}
         {notice && (
-          <p className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-[#3d5232]" role="status">
+          <p className="rounded-xl bg-surface px-3 py-2 text-sm font-semibold text-sage-ink" role="status">
             {notice}
           </p>
         )}
@@ -132,7 +132,7 @@ export default function Pending() {
           )
         ) : list.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <Check className="h-10 w-10 text-sage" />
+            <Check className="h-10 w-10 text-sage-ink" />
             <h2 className="mt-3 text-lg font-bold">All clear</h2>
             <p className="mt-1 max-w-xs text-sm text-muted">{tab === "me" ? "Nothing is waiting for you." : "Everything you sent has been Heeded or is still scheduled."}</p>
           </div>
@@ -142,7 +142,7 @@ export default function Pending() {
               const a = lastAttempt(r);
               const open = a ? a.closedAt === null : false;
               return (
-                <li key={r.id} className="rounded-2xl border border-line bg-white p-4">
+                <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
                   <div className="flex items-start gap-3">
                     <Mic className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
                     <div className="min-w-0 flex-1">
@@ -165,7 +165,7 @@ export default function Pending() {
                     )}
                     {tab === "me" && r.status === "Played" && (
                       <>
-                        <Button className="min-h-10 bg-sage px-4 text-sm hover:bg-sage" disabled={busyId !== null} onClick={() => void heeded(r)} icon={<Check className="h-4 w-4" />}>
+                        <Button className="min-h-10 bg-success px-4 text-sm hover:bg-success" disabled={busyId !== null} onClick={() => void heeded(r)} icon={<Check className="h-4 w-4" />}>
                           Heeded
                         </Button>
                         <Button variant="outline" className="min-h-10 px-4 text-sm" onClick={() => setPlaying(playing === r.id ? null : r.id)} icon={<Play className="h-4 w-4" />}>

@@ -26,7 +26,7 @@ function Explanation({ onPick, onManual }: { onPick: (() => void) | null; onManu
         <li>• Nobody else can see your contacts. Others see only your name.</li>
       </ul>
       {!onPick && (
-        <p className="mt-6 rounded-xl bg-white px-3 py-2 text-sm text-muted">
+        <p className="mt-6 rounded-xl bg-surface px-3 py-2 text-sm text-muted">
           This browser cannot share contacts with web apps, so add numbers by hand.
         </p>
       )}
@@ -91,7 +91,7 @@ function PickReview(props: {
                     else next.add(i);
                     return next;
                   })}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left disabled:opacity-60"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left disabled:opacity-60"
                   aria-pressed={on}
                 >
                   <Avatar name={r.name || r.user?.displayName || null} size={36} />
@@ -102,7 +102,7 @@ function PickReview(props: {
                     </span>
                   </span>
                   {!disabled && (
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border-2 ${on ? "border-sage bg-sage text-white" : "border-charcoal/40"}`} aria-hidden="true">
+                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border-2 ${on ? "border-success bg-success text-white" : "border-charcoal/40"}`} aria-hidden="true">
                       {on && <Check className="h-4 w-4" strokeWidth={3} />}
                     </span>
                   )}
@@ -131,7 +131,7 @@ function ContactRow(props: { contact: Contact; onInvite?: () => void; onRemove: 
   const [busy, setBusy] = useState(false);
   const heedName = contact.user?.displayName;
   return (
-    <li className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+    <li className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
       <Avatar name={contact.name} size={40} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{contact.name}</p>
@@ -153,7 +153,7 @@ function ContactRow(props: { contact: Contact; onInvite?: () => void; onRemove: 
               }
             }}
             disabled={busy}
-            className="rounded-full bg-red-700 px-3 py-1.5 text-sm font-semibold text-white"
+            className="rounded-full bg-danger px-3 py-1.5 text-sm font-semibold text-on-danger"
           >
             Remove
           </button>
@@ -293,7 +293,7 @@ export default function Contacts() {
 
           <div className="mt-4 space-y-3">
             {error && <ErrorNote>{error}</ErrorNote>}
-            {notice && <p className="rounded-xl bg-white px-3 py-2 text-sm text-sage" role="status">{notice}</p>}
+            {notice && <p className="rounded-xl bg-surface px-3 py-2 text-sm text-sage-ink" role="status">{notice}</p>}
           </div>
 
           {loadError && !contacts ? (
@@ -347,7 +347,7 @@ export default function Contacts() {
           <div className="w-full max-w-md rounded-3xl bg-ivory p-6 shadow-xl">
             <h2 id="copy-title" className="text-lg font-bold">Copy this invite</h2>
             <p className="mt-1 text-sm text-muted">This browser cannot share or copy automatically. Select the text and send it yourself.</p>
-            <textarea readOnly value={manualText} onFocus={(e) => e.currentTarget.select()} className="mt-3 h-28 w-full rounded-xl border border-line bg-white p-3 text-sm" />
+            <textarea readOnly value={manualText} onFocus={(e) => e.currentTarget.select()} className="mt-3 h-28 w-full rounded-xl border border-line bg-surface p-3 text-sm" />
             <Button className="mt-4 w-full" onClick={() => setManualText(null)}>Done</Button>
           </div>
         </div>

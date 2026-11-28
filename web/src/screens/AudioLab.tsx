@@ -101,7 +101,7 @@ export default function AudioLab() {
       <Recorder key={recorderKey} onChange={setRecording} />
 
       {recording && (
-        <section className="mt-5 space-y-4 rounded-3xl border border-line bg-white p-5">
+        <section className="mt-5 space-y-4 rounded-3xl border border-line bg-surface p-5">
           <h2 className="text-sm font-bold uppercase tracking-wide text-muted">2. Upload as a reminder</h2>
           <p className="text-xs text-muted">
             Recorded as <code>{recording.mimeType}</code>, {mmss(recording.durationMs)} by the timer. This creates a real reminder
@@ -122,7 +122,7 @@ export default function AudioLab() {
                   id="lab-to"
                   value={recipientId}
                   onChange={(e) => setRecipientId(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-line bg-white px-3"
+                  className="h-12 w-full rounded-xl border border-line bg-surface px-3"
                 >
                   {contacts.map((c) => (
                     <option key={c.id} value={c.user!.id}>
@@ -139,7 +139,7 @@ export default function AudioLab() {
                   type="datetime-local"
                   value={when}
                   onChange={(e) => setWhen(e.target.value)}
-                  className="h-12 w-full rounded-xl border border-line bg-white px-3"
+                  className="h-12 w-full rounded-xl border border-line bg-surface px-3"
                 />
               </label>
               {sendError && <ErrorNote>{sendError}</ErrorNote>}
@@ -150,11 +150,11 @@ export default function AudioLab() {
           )}
         </section>
       )}
-      {sent && <p className="mt-4 rounded-xl bg-white px-3 py-2 text-sm text-sage" role="status">{sent}</p>}
+      {sent && <p className="mt-4 rounded-xl bg-surface px-3 py-2 text-sm text-sage-ink" role="status">{sent}</p>}
 
       <h2 className="mt-8 mb-2 text-sm font-bold uppercase tracking-wide text-muted">3. Play from the server</h2>
       {selected && (
-        <section className="mb-4 rounded-3xl border-2 border-orange bg-white p-5">
+        <section className="mb-4 rounded-3xl border-2 border-orange bg-surface p-5">
           <p className="font-semibold">{selected.title}</p>
           <p className="mb-3 text-xs text-muted">
             {selected.role === "sent" ? `To ${selected.recipient.displayName}` : `From ${selected.sender.displayName}`} · status stays{" "}
@@ -178,7 +178,7 @@ export default function AudioLab() {
       ) : (
         <ul className="space-y-2">
           {reminders.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{r.title}</p>
                 <p className="truncate text-xs text-muted">

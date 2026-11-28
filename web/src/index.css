@@ -1,16 +1,122 @@
 @import "tailwindcss";
 
+/*
+ * Colour tokens. Every colour in the app comes from these variables, with one
+ * set for light and one for dark. Pairs used for text are checked against
+ * WCAG AA in web/test/contrast.test.ts (which parses this file).
+ *
+ * Names keep the design's vocabulary: "ivory" is the page, "charcoal" the ink,
+ * so bg-charcoal + text-ivory (primary buttons) inverts correctly in dark mode.
+ */
+:root {
+  color-scheme: light;
+  --paper: #fbf5ef; /* page background */
+  --ink: #0e0e0e; /* main text */
+  --surface: #ffffff; /* cards, inputs */
+  --muted: #6b6560; /* secondary text */
+  --line: #ece3da; /* borders */
+  --peach: #ffe5d1; /* soft accent tint */
+  --orange: #ca7a3f; /* brand hue, deepened from #e58b48 so white icons and orange icons meet 3:1 */
+  --orange-ink: #9a4a14; /* orange text */
+  --accent: #b0561c; /* filled controls that carry text */
+  --on-accent: #ffffff;
+  --sage: #96ab89; /* brand green: decoration */
+  --sage-ink: #3d5232; /* green text */
+  --success: #4f6b3f; /* filled green controls (Heeded) */
+  --info: #4f7aa3;
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --danger-bg: #fdecea;
+  --danger-ink: #8a1c12;
+
+  --chip-scheduled-bg: #e7e2dc;
+  --chip-scheduled-fg: #2b2724;
+  --chip-delivered-bg: #d9e6f2;
+  --chip-delivered-fg: #24435e;
+  --chip-played-bg: #f6e7a8;
+  --chip-played-fg: #5c480c;
+  --chip-heeded-bg: #d5e0cd;
+  --chip-heeded-fg: #2f4426;
+  --chip-missed-bg: #f6d2cf;
+  --chip-missed-fg: #7e2a22;
+  --chip-interrupted-bg: #ffe5d1;
+  --chip-interrupted-fg: #8a4212;
+  --chip-ignored-bg: #ecebea;
+  --chip-ignored-fg: #55504b;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121110;
+  --ink: #f3ede6;
+  --surface: #1e1b19;
+  --muted: #a8a098;
+  --line: #34302c;
+  --peach: #3a2a1f;
+  --orange: #ca7a3f;
+  --orange-ink: #f2a86e;
+  --accent: #b0561c;
+  --on-accent: #ffffff;
+  --sage: #7f9473;
+  --sage-ink: #b8cdaa;
+  --success: #4f6b3f;
+  --info: #7fa2c4;
+  --danger: #b42318;
+  --on-danger: #ffffff;
+  --danger-bg: #3a1d1a;
+  --danger-ink: #f4a9a0;
+
+  --chip-scheduled-bg: #34302c;
+  --chip-scheduled-fg: #e8e1da;
+  --chip-delivered-bg: #1e3347;
+  --chip-delivered-fg: #bfd8ee;
+  --chip-played-bg: #4a3d10;
+  --chip-played-fg: #f4e2a0;
+  --chip-heeded-bg: #2c3b24;
+  --chip-heeded-fg: #c9dcbd;
+  --chip-missed-bg: #4a1f1b;
+  --chip-missed-fg: #f5c2bc;
+  --chip-interrupted-bg: #4a2e18;
+  --chip-interrupted-fg: #f7c59e;
+  --chip-ignored-bg: #2e2c2a;
+  --chip-ignored-fg: #c9c3bd;
+}
+
+@theme inline {
+  --color-ivory: var(--paper);
+  --color-charcoal: var(--ink);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-peach: var(--peach);
+  --color-orange: var(--orange);
+  --color-orange-dark: var(--orange-ink);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-sage: var(--sage);
+  --color-sage-ink: var(--sage-ink);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
+}
+
 @theme {
-  --color-charcoal: #0e0e0e;
-  --color-ivory: #fbf5ef;
-  --color-peach: #ffe5d1;
-  --color-orange: #e58b48;
-  --color-orange-dark: #c96f2c;
-  --color-sage: #96ab89;
-  --color-muted: #6b6560;
-  --color-line: #ece3da;
   --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
 }
+
+.status-chip {
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+.chip-scheduled { background: var(--chip-scheduled-bg); color: var(--chip-scheduled-fg); }
+.chip-delivered { background: var(--chip-delivered-bg); color: var(--chip-delivered-fg); }
+.chip-played { background: var(--chip-played-bg); color: var(--chip-played-fg); }
+.chip-heeded { background: var(--chip-heeded-bg); color: var(--chip-heeded-fg); }
+.chip-missed { background: var(--chip-missed-bg); color: var(--chip-missed-fg); }
+.chip-interrupted { background: var(--chip-interrupted-bg); color: var(--chip-interrupted-fg); }
+.chip-ignored { background: var(--chip-ignored-bg); color: var(--chip-ignored-fg); }
 
 html,
 body,
@@ -20,10 +126,11 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-ivory);
-  color: var(--color-charcoal);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 :focus-visible {

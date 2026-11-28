@@ -116,7 +116,7 @@ export default function DeliveryLab() {
       </p>
       <p className="mt-3 text-sm">
         Live connection:{" "}
-        <strong className={conn === "open" ? "text-sage" : "text-orange-dark"}>
+        <strong className={conn === "open" ? "text-sage-ink" : "text-orange-dark"}>
           {conn === "open" ? "connected" : conn === "connecting" ? "connecting…" : "reconnecting…"}
         </strong>
       </p>
@@ -130,7 +130,7 @@ export default function DeliveryLab() {
       {!cur || !att ? (
         <p className="text-sm text-muted">Nothing incoming. When a reminder for you falls due it appears here.</p>
       ) : (
-        <section className="space-y-3 rounded-3xl border-2 border-orange bg-white p-5">
+        <section className="space-y-3 rounded-3xl border-2 border-orange bg-surface p-5">
           <div>
             <p className="font-semibold">{cur.reminder.title}</p>
             <p className="text-xs text-muted">
@@ -174,7 +174,7 @@ export default function DeliveryLab() {
       ) : (
         <ul className="space-y-2">
           {received.map((r) => (
-            <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{r.title}</p>
                 <p className="text-xs text-muted">
@@ -198,7 +198,7 @@ export default function DeliveryLab() {
         <ul className="space-y-2">
           {sent.map((r) => {
             return (
-              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{r.title}</p>
                   <p className="text-xs text-muted">

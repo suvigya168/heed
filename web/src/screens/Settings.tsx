@@ -1,6 +1,7 @@
 import { BellRing, FlaskConical, LogOut, Trash2 } from "lucide-react";
 import { PRESETS } from "../lib/ringtone";
 import NotificationSettings from "../components/NotificationSettings";
+import AppearanceSettings from "../components/AppearanceSettings";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type SelfUser } from "../api/client";
@@ -57,12 +58,12 @@ export default function Settings() {
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
       <BackHeader title="Settings" to="/home" />
 
-      <section className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+      <section className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
         <Avatar name={user.displayName} size={52} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{user.displayName}</p>
           <p className="text-sm text-muted">{formatPhone(user.phone)}</p>
-          <div className="mt-1">{user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-sage">Verified by SMS</span>}</div>
+          <div className="mt-1">{user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-sage-ink">Verified by SMS</span>}</div>
         </div>
       </section>
       {user.authMode === "demo" && (
@@ -86,7 +87,7 @@ export default function Settings() {
           <Button type="submit" variant="outline" disabled={saving || !trimmed || trimmed === user.displayName}>
             {saving ? "Saving…" : "Save name"}
           </Button>
-          {saved && <span className="text-sm text-sage">Saved</span>}
+          {saved && <span className="text-sm text-sage-ink">Saved</span>}
         </div>
       </form>
 
@@ -96,13 +97,16 @@ export default function Settings() {
         </div>
       )}
 
+      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">Appearance</h2>
+      <AppearanceSettings />
+
       <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">Alerts</h2>
       <NotificationSettings />
 
       <button
         type="button"
         onClick={() => navigate("/settings/ringtone")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left"
       >
         <BellRing className="h-5 w-5 text-orange" />
         <span className="flex-1">
@@ -118,7 +122,7 @@ export default function Settings() {
       <button
         type="button"
         onClick={() => navigate("/lab/audio")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-left"
       >
         <FlaskConical className="h-5 w-5 text-muted" />
         <span>
@@ -129,7 +133,7 @@ export default function Settings() {
       <button
         type="button"
         onClick={() => navigate("/lab/delivery")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-white p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-left"
       >
         <FlaskConical className="h-5 w-5 text-muted" />
         <span>
@@ -152,7 +156,7 @@ export default function Settings() {
         </Button>
         <Button
           variant="ghost"
-          className="w-full text-red-700"
+          className="w-full text-danger-ink"
           onClick={() => setConfirming(true)}
           disabled={working !== null}
           icon={<Trash2 className="h-5 w-5" />}
@@ -175,7 +179,7 @@ export default function Settings() {
             <p className="mt-3 text-sm leading-relaxed">{DELETE_TEXT}</p>
             <div className="mt-6 flex flex-col gap-3">
               <Button
-                className="w-full bg-red-700 hover:bg-red-800"
+                className="w-full bg-danger text-on-danger hover:opacity-90"
                 onClick={() => void run("delete")}
                 disabled={working !== null}
               >

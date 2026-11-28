@@ -123,16 +123,16 @@ export default function Otp() {
             autoComplete="one-time-code"
             autoFocus
             maxLength={6}
-            className="h-14 w-full rounded-xl border border-line bg-white px-4 text-center font-mono text-2xl tracking-[0.5em] outline-none focus:border-orange"
+            className="h-14 w-full rounded-xl border border-line bg-surface px-4 text-center font-mono text-2xl tracking-[0.5em] outline-none focus:border-orange"
           />
         </label>
-        <p className={`mt-2 text-sm ${expired ? "text-red-700" : "text-muted"}`}>
+        <p className={`mt-2 text-sm ${expired ? "text-danger-ink" : "text-muted"}`}>
           {expired ? "This code has expired. Request a new one." : `Code expires in ${mmss(expiresIn)}`}
         </p>
 
         <div className="mt-4 space-y-3">
           {error && <ErrorNote>{error.message}</ErrorNote>}
-          {notice && <p className="text-sm text-sage">{notice}</p>}
+          {notice && <p className="text-sm text-sage-ink">{notice}</p>}
         </div>
 
         <div className="flex-1" />

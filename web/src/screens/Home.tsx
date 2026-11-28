@@ -77,7 +77,7 @@ export default function Home() {
       <button
         type="button"
         onClick={() => navigate("/settings")}
-        className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left"
+        className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left"
         aria-label="Open your profile settings"
       >
         <Avatar name={user.displayName} />
@@ -120,7 +120,7 @@ export default function Home() {
         ) : (
           <ul className="space-y-2">
             {shownUpcoming.slice(0, 3).map((r) => (
-              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
                 <Mic className="h-5 w-5 shrink-0 text-orange" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{r.title}</p>
@@ -157,7 +157,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => navigate("/contacts")}
-            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-orange bg-white p-4 text-left"
+            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-orange bg-surface p-4 text-left"
           >
             <UserPlus className="h-6 w-6 text-orange" />
             <span>
@@ -172,7 +172,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => navigate(`/history/contact/${c.user!.id}`)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-3 text-left"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left"
                 >
                   <Avatar name={c.name} size={36} />
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>

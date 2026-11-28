@@ -3,9 +3,9 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 type Variant = "primary" | "orange" | "outline" | "ghost";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-charcoal text-ivory hover:bg-black disabled:bg-line disabled:text-muted",
-  orange: "bg-orange text-white hover:bg-orange-dark disabled:bg-line disabled:text-muted",
-  outline: "border border-line bg-white text-charcoal hover:bg-peach/40 disabled:text-muted",
+  primary: "bg-charcoal text-ivory hover:opacity-90 disabled:bg-line disabled:text-muted",
+  orange: "bg-accent text-on-accent hover:opacity-90 disabled:bg-line disabled:text-muted",
+  outline: "border border-line bg-surface text-charcoal hover:bg-peach/40 disabled:text-muted",
   ghost: "text-charcoal hover:bg-peach/40 disabled:text-muted",
 };
 

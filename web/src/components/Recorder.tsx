@@ -37,7 +37,7 @@ export default function Recorder({ onChange }: { onChange?: (r: Recording | null
   }, [recording]);
 
   return (
-    <div className="rounded-3xl border border-line bg-white p-5">
+    <div className="rounded-3xl border border-line bg-surface p-5">
       {state === "recorded" && recording ? (
         <div>
           <p className="mb-3 text-sm font-semibold">Preview your message</p>
@@ -46,7 +46,7 @@ export default function Recorder({ onChange }: { onChange?: (r: Recording | null
             <Button variant="outline" onClick={() => void rec.start()} icon={<RotateCcw className="h-5 w-5" />}>
               Re-record
             </Button>
-            <Button variant="ghost" className="text-red-700" onClick={rec.discard} icon={<Trash2 className="h-5 w-5" />}>
+            <Button variant="ghost" className="text-danger-ink" onClick={rec.discard} icon={<Trash2 className="h-5 w-5" />}>
               Discard
             </Button>
           </div>
@@ -62,7 +62,7 @@ export default function Recorder({ onChange }: { onChange?: (r: Recording | null
             onClick={() => (state === "recording" ? rec.stop() : void rec.start())}
             disabled={state === "requesting"}
             className={`mt-4 flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg ${
-              state === "recording" ? "bg-orange-dark" : "bg-orange"
+              state === "recording" ? "bg-accent" : "bg-orange"
             } disabled:opacity-60`}
             aria-label={state === "recording" ? "Stop recording" : "Start recording"}
           >

@@ -41,7 +41,7 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${tab === t ? "bg-orange text-white" : "bg-white text-charcoal"}`}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${tab === t ? "bg-accent text-on-accent" : "bg-surface text-charcoal"}`}
           >
             {t}
           </button>

@@ -36,7 +36,7 @@ export default function NotificationSettings() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-white p-4">
+    <section className="mt-6 rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <Bell className="h-5 w-5 text-orange" />
         <div className="min-w-0 flex-1">

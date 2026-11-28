@@ -299,7 +299,7 @@ export default function Incoming() {
 
   if (result) {
     const views: Record<Result, { title: string; body: string; tone: string }> = {
-      heeded: { title: "Heeded ✓", body: `${senderName} has been told.`, tone: "text-sage" },
+      heeded: { title: "Heeded ✓", body: `${senderName} has been told.`, tone: "text-sage-ink" },
       ignored: { title: "Not now", body: `${senderName} will see that you chose not now.`, tone: "text-muted" },
       missed: { title: "Missed", body: `You didn't answer in time. It's in Pending, and ${senderName} can ring again.`, tone: "text-orange-dark" },
       ended: { title: "Session ended", body: "The reminder is in Pending. You can listen again from there.", tone: "text-orange-dark" },
@@ -308,7 +308,7 @@ export default function Incoming() {
     return (
       <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-20 text-center">
         {result === "heeded" ? (
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-sage text-white">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-success text-white">
             <Check className="h-14 w-14" strokeWidth={3} />
           </div>
         ) : (
@@ -352,7 +352,7 @@ export default function Incoming() {
         <h1 className="mt-6 text-3xl font-extrabold">{senderName}</h1>
         <p className="mt-1 text-muted">Scheduled voice reminder</p>
         <p className="mt-4 text-lg font-semibold">{reminder.title}</p>
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm">
           <Volume2 className="h-4 w-4" /> Message: {mmss(reminder.durationMs)}
         </p>
         <p className="mt-6 font-mono text-xl font-semibold" aria-live="polite">
@@ -379,7 +379,7 @@ export default function Incoming() {
               type="button"
               onClick={() => void notNow()}
               disabled={busy}
-              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-white"
+              className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface"
               aria-label="Not now"
             >
               <X className="h-7 w-7" />
@@ -416,9 +416,9 @@ export default function Incoming() {
           <p className="text-xs text-muted">Voice reminder</p>
         </div>
       </header>
-      <p className="mt-5 rounded-full bg-white px-4 py-2 text-center font-semibold">{reminder.title}</p>
+      <p className="mt-5 rounded-full bg-surface px-4 py-2 text-center font-semibold">{reminder.title}</p>
 
-      <div className="mt-6 rounded-3xl border border-line bg-white p-5">
+      <div className="mt-6 rounded-3xl border border-line bg-surface p-5">
         <Player
           key={attempt.id}
           src={audioUrl(reminder.id)}
@@ -442,7 +442,7 @@ export default function Incoming() {
             }
           }}
           errorActions={
-            <button type="button" onClick={() => void endSession()} className="rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700">
+            <button type="button" onClick={() => void endSession()} className="rounded-full border border-danger/30 bg-surface px-4 py-2 text-sm font-semibold text-danger-ink">
               End session
             </button>
           }
@@ -453,10 +453,10 @@ export default function Incoming() {
         <div className="mt-5 rounded-2xl bg-peach/60 p-4">
           {ackState === "heard" && heard ? (
             <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 font-semibold text-[#3d5232]">
+              <p className="flex items-center gap-2 font-semibold text-sage-ink">
                 <Check className="h-5 w-5" /> Heard: “{heard}”
               </p>
-              <button type="button" onClick={undo} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm font-semibold">
+              <button type="button" onClick={undo} className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold">
                 <Undo2 className="h-4 w-4" /> Undo
               </button>
             </div>
@@ -469,7 +469,7 @@ export default function Incoming() {
                   listenForAck();
                 }}
                 disabled={ackState === "listening" || audioPlaying}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${ackState === "listening" ? "ring-pulse bg-orange text-white" : "bg-white text-orange"}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${ackState === "listening" ? "ring-pulse bg-orange text-white" : "bg-surface text-orange"}`}
                 aria-label="Say Heeded"
               >
                 <Mic className="h-5 w-5" />
@@ -496,7 +496,7 @@ export default function Incoming() {
                       stopAck();
                     }}
                     aria-pressed={ackLang === code}
-                    className={`rounded-full px-2 py-1 text-xs font-semibold ${ackLang === code ? "bg-charcoal text-ivory" : "bg-white"}`}
+                    className={`rounded-full px-2 py-1 text-xs font-semibold ${ackLang === code ? "bg-charcoal text-ivory" : "bg-surface"}`}
                   >
                     {label}
                   </button>
@@ -519,7 +519,7 @@ export default function Incoming() {
         <Button variant="outline" onClick={() => void notNow()} disabled={!completed || busy}>
           Not now
         </Button>
-        <Button onClick={() => void markHeeded()} disabled={!completed || busy} icon={<Check className="h-5 w-5" />} className={completed ? "bg-sage hover:bg-sage" : ""}>
+        <Button onClick={() => void markHeeded()} disabled={!completed || busy} icon={<Check className="h-5 w-5" />} className={completed ? "bg-success hover:bg-success" : ""}>
           Heeded
         </Button>
       </div>

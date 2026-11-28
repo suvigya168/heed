@@ -223,7 +223,7 @@ export default function Player(props: {
       </div>
 
       {requireFullListen && (
-        <p className={`mt-3 flex items-center gap-1.5 text-sm ${locked ? "text-muted" : "text-sage"}`} role="status">
+        <p className={`mt-3 flex items-center gap-1.5 text-sm ${locked ? "text-muted" : "text-sage-ink"}`} role="status">
           {locked ? (
             <>
               <Lock className="h-4 w-4" /> Listen till the end to acknowledge.
@@ -239,7 +239,7 @@ export default function Player(props: {
         <div className="mt-3 space-y-2">
           <ErrorNote>{error}</ErrorNote>
           <div className="flex gap-2">
-            <button type="button" onClick={() => void retry()} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => void retry()} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold">
               Try again
             </button>
             {props.errorActions}

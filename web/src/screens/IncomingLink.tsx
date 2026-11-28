@@ -73,7 +73,7 @@ export default function IncomingLink() {
       <h1 className="mt-5 text-2xl font-extrabold">This reminder has already ended</h1>
       <p className="mt-3 text-muted">{view.why}</p>
       {r && (
-        <div className="mt-6 w-full rounded-2xl border border-line bg-white p-4 text-left">
+        <div className="mt-6 w-full rounded-2xl border border-line bg-surface p-4 text-left">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate font-semibold">{r.title}</p>
             <StatusChip status={r.status} />

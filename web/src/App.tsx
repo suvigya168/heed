@@ -21,6 +21,7 @@ import { AuthProvider, useAuth } from "./state/auth";
 import { LiveProvider } from "./state/live";
 import IncomingGate from "./components/IncomingGate";
 import OfflineBanner from "./components/OfflineBanner";
+import ThemeSync from "./components/ThemeSync";
 import Incoming from "./screens/Incoming";
 import IncomingLink from "./screens/IncomingLink";
 import ServiceWorkerBridge from "./components/ServiceWorkerBridge";
@@ -76,6 +77,7 @@ export default function App() {
       <LiveProvider>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
+          <ThemeSync />
           <OfflineBanner />
           <IncomingGate />
           <ServiceWorkerBridge />
