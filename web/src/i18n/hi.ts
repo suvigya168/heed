@@ -33,6 +33,7 @@ export const hi: Partial<Record<Key, string>> = {
   "common.verified": "सत्यापित",
   "common.typeInstead": "टाइप करें",
   "common.mobileNumber": "मोबाइल नंबर",
+  "common.notYet": "अभी तक नहीं",
 
   "status.Scheduled": "तय",
   "status.Delivered": "पहुँचा",
@@ -62,9 +63,9 @@ export const hi: Partial<Record<Key, string>> = {
   "nav.pending": "बाकी",
   "nav.pendingCount": "बाकी, आपके लिए {n}",
 
-  "start.headline": "ज़रूरी बातें सुनी जानी चाहिए —",
+  "start.headline": "ज़रूरी बातें सुनी जानी चाहिए,",
   "start.heard": "ध्यान से।", // REVIEW: wordplay on "heard." doesn't carry over; this is a natural paraphrase
-  "start.body": "आवाज़ से चलने वाला रिमाइंडर ऐप — ज़रूरी बातें भेजें, पाएँ और सच में उन पर ध्यान दें।",
+  "start.body": "आवाज़ से चलने वाला रिमाइंडर ऐप: ज़रूरी बातें भेजें, पाएँ और सच में उन पर ध्यान दें।",
   "start.cta": "शुरू करें",
   "perm.title": "Heed सेट करें",
   "perm.intro": "बेहतर अनुभव के लिए कुछ अनुमतियाँ दें।",
@@ -279,8 +280,8 @@ export const hi: Partial<Record<Key, string>> = {
   "new.useEnglish": "अंग्रेज़ी इस्तेमाल करें",
   "new.to": "किसे",
   "new.when": "कब",
-  "new.editWho": "किसे — बदलें",
-  "new.editWhen": "कब — बदलें",
+  "new.editWho": "किसे: बदलें",
+  "new.editWhen": "कब: बदलें",
   "new.passed": "वह समय निकल गया। नया समय चुनें।",
   "new.whichOne": "कौन से {name}?",
   "new.whichOneGeneric": "कौन से?",

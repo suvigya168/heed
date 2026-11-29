@@ -34,6 +34,7 @@ export const mr: Partial<Record<Key, string>> = {
   "common.verified": "पडताळलेले",
   "common.typeInstead": "त्याऐवजी टाइप करा",
   "common.mobileNumber": "मोबाइल नंबर",
+  "common.notYet": "अजून नाही",
 
   "status.Scheduled": "नियोजित",
   "status.Delivered": "पोहोचले",
@@ -63,9 +64,9 @@ export const mr: Partial<Record<Key, string>> = {
   "nav.pending": "बाकी",
   "nav.pendingCount": "बाकी, तुमच्यासाठी {n}",
 
-  "start.headline": "महत्त्वाच्या गोष्टी ऐकल्या गेल्या पाहिजेत —",
+  "start.headline": "महत्त्वाच्या गोष्टी ऐकल्या गेल्या पाहिजेत,",
   "start.heard": "लक्षपूर्वक.", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "आवाजावर चालणारे रिमाइंडर अ‍ॅप — महत्त्वाचे पाठवा, मिळवा आणि खरोखर लक्ष द्या.",
+  "start.body": "आवाजावर चालणारे रिमाइंडर अ‍ॅप: महत्त्वाचे पाठवा, मिळवा आणि खरोखर लक्ष द्या.",
   "start.cta": "सुरू करा",
   "perm.title": "Heed सेट करा",
   "perm.intro": "चांगल्या अनुभवासाठी काही परवानग्या द्या.",
@@ -280,8 +281,8 @@ export const mr: Partial<Record<Key, string>> = {
   "new.useEnglish": "इंग्रजी वापरा",
   "new.to": "कोणाला",
   "new.when": "केव्हा",
-  "new.editWho": "कोणाला — बदला",
-  "new.editWhen": "केव्हा — बदला",
+  "new.editWho": "कोणाला: बदला",
+  "new.editWhen": "केव्हा: बदला",
   "new.passed": "ती वेळ निघून गेली. नवीन वेळ निवडा.",
   "new.whichOne": "कोणते {name}?",
   "new.whichOneGeneric": "कोणते?",

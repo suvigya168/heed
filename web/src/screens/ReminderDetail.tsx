@@ -9,7 +9,7 @@ import { BackHeader, ErrorNote, Spinner } from "../components/ui";
 import { formatWhen, formatWhenPrecise, mmss } from "../lib/format";
 import { PUSH_LABEL, buildTimeline, canRingAgain, type TimelineEvent } from "../lib/history";
 import { useLive } from "../state/live";
-import { reminderTitle, t } from "../i18n";
+import { reminderTitle, t, type Key } from "../i18n";
 
 type Tab = "timeline" | "attempts" | "details";
 
@@ -23,7 +23,13 @@ const DOT: Partial<Record<TimelineEvent["kind"], string>> = {
 };
 
 function time(ms: number | null): string {
-  return ms === null ? "—" : formatWhenPrecise(ms);
+  return ms === null ? t("common.notYet") : formatWhenPrecise(ms);
+}
+
+/** An attempt's outcome is a status name; show it translated, like the status chip. */
+const OUTCOMES = new Set(["Scheduled", "Delivered", "Played", "Heeded", "Missed", "Interrupted", "Ignored"]);
+function outcomeLabel(outcome: string): string {
+  return OUTCOMES.has(outcome) ? t(`status.${outcome}` as Key) : outcome;
 }
 
 function AttemptRow({ a }: { a: Attempt }) {
@@ -41,7 +47,7 @@ function AttemptRow({ a }: { a: Attempt }) {
         <p className="font-semibold">
           {t("detail.attemptN", { n: a.attemptNo })} <span className="font-normal text-muted">· {by}</span>
         </p>
-        <span className="text-sm font-semibold">{a.outcome ?? (a.closedAt === null ? t("detail.inProgress") : "—")}</span>
+        <span className="text-sm font-semibold">{a.outcome ? outcomeLabel(a.outcome) : a.closedAt === null ? t("detail.inProgress") : t("detail.ended")}</span>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
         {rows.map(([k, v]) => (

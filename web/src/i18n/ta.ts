@@ -34,6 +34,7 @@ export const ta: Partial<Record<Key, string>> = {
   "common.verified": "சரிபார்க்கப்பட்டது",
   "common.typeInstead": "பதிலாகத் தட்டச்சு செய்",
   "common.mobileNumber": "மொபைல் எண்",
+  "common.notYet": "இன்னும் இல்லை",
 
   "status.Scheduled": "திட்டமிடப்பட்டது",
   "status.Delivered": "சேர்ந்தது",
@@ -63,9 +64,9 @@ export const ta: Partial<Record<Key, string>> = {
   "nav.pending": "நிலுவை",
   "nav.pendingCount": "நிலுவை, உங்களுக்கு {n}",
 
-  "start.headline": "முக்கியமானவை கேட்கப்பட வேண்டும் —",
+  "start.headline": "முக்கியமானவை கேட்கப்பட வேண்டும்,",
   "start.heard": "கவனத்துடன்.", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "குரலால் இயங்கும் நினைவூட்டல் செயலி — முக்கியமானதை அனுப்புங்கள், பெறுங்கள், உண்மையில் கவனியுங்கள்.",
+  "start.body": "குரலால் இயங்கும் நினைவூட்டல் செயலி: முக்கியமானதை அனுப்புங்கள், பெறுங்கள், உண்மையில் கவனியுங்கள்.",
   "start.cta": "தொடங்கு",
   "perm.title": "Heed-ஐ அமைக்கவும்",
   "perm.intro": "சிறந்த அனுபவத்திற்கு சில அனுமதிகளை வழங்கவும்.",
@@ -280,8 +281,8 @@ export const ta: Partial<Record<Key, string>> = {
   "new.useEnglish": "ஆங்கிலம் பயன்படுத்து",
   "new.to": "யாருக்கு",
   "new.when": "எப்போது",
-  "new.editWho": "யாருக்கு — திருத்து",
-  "new.editWhen": "எப்போது — திருத்து",
+  "new.editWho": "யாருக்கு: திருத்து",
+  "new.editWhen": "எப்போது: திருத்து",
   "new.passed": "அந்த நேரம் கடந்தது. புதிய நேரத்தைத் தேர்ந்தெடுக்கவும்.",
   "new.whichOne": "எந்த {name}?",
   "new.whichOneGeneric": "எது?",

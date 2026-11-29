@@ -284,7 +284,7 @@ function SayWhoAndWhen(props: {
         <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2">
           <User className="h-5 w-5 text-muted" />
           <span className="text-sm text-muted">{t("new.to")}</span>
-          <span className="flex-1 truncate font-semibold">{draft.recipient?.name ?? "—"}</span>
+          <span className="flex-1 truncate font-semibold">{draft.recipient?.name ?? t("common.notYet")}</span>
           <button type="button" onClick={() => setPickingPerson((v) => !v)} className="rounded-full p-1.5 hover:bg-peach/40" aria-label={t("new.editWho")}>
             <Pencil className="h-4 w-4" />
           </button>
@@ -292,7 +292,7 @@ function SayWhoAndWhen(props: {
         <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2">
           <Calendar className="h-5 w-5 text-muted" />
           <span className="text-sm text-muted">{t("new.when")}</span>
-          <span className="flex-1 truncate font-semibold">{whenLabel(draft.when) || "—"}</span>
+          <span className="flex-1 truncate font-semibold">{whenLabel(draft.when) || t("common.notYet")}</span>
           <button type="button" onClick={() => setShowForm((v) => !v)} className="rounded-full p-1.5 hover:bg-peach/40" aria-label={t("new.editWhen")}>
             <Pencil className="h-4 w-4" />
           </button>

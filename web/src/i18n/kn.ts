@@ -33,6 +33,7 @@ export const kn: Partial<Record<Key, string>> = {
   "common.verified": "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
   "common.typeInstead": "ಬದಲಿಗೆ ಟೈಪ್ ಮಾಡಿ",
   "common.mobileNumber": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+  "common.notYet": "ಇನ್ನೂ ಇಲ್ಲ",
 
   "status.Scheduled": "ನಿಗದಿಯಾಗಿದೆ",
   "status.Delivered": "ತಲುಪಿದೆ",
@@ -62,9 +63,9 @@ export const kn: Partial<Record<Key, string>> = {
   "nav.pending": "ಬಾಕಿ",
   "nav.pendingCount": "ಬಾಕಿ, ನಿಮಗಾಗಿ {n}",
 
-  "start.headline": "ಮುಖ್ಯವಾದ ವಿಷಯಗಳು ಕೇಳಿಸಿಕೊಳ್ಳಬೇಕು —",
+  "start.headline": "ಮುಖ್ಯವಾದ ವಿಷಯಗಳು ಕೇಳಿಸಿಕೊಳ್ಳಬೇಕು,",
   "start.heard": "ಗಮನದಿಂದ.", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "ಧ್ವನಿಯಿಂದ ನಡೆಯುವ ಜ್ಞಾಪನೆ ಆ್ಯಪ್ — ಮುಖ್ಯವಾದದ್ದನ್ನು ಕಳುಹಿಸಿ, ಪಡೆಯಿರಿ ಮತ್ತು ನಿಜವಾಗಿ ಗಮನಿಸಿ.",
+  "start.body": "ಧ್ವನಿಯಿಂದ ನಡೆಯುವ ಜ್ಞಾಪನೆ ಆ್ಯಪ್: ಮುಖ್ಯವಾದದ್ದನ್ನು ಕಳುಹಿಸಿ, ಪಡೆಯಿರಿ ಮತ್ತು ನಿಜವಾಗಿ ಗಮನಿಸಿ.",
   "start.cta": "ಪ್ರಾರಂಭಿಸಿ",
   "perm.title": "Heed ಸಿದ್ಧಪಡಿಸಿ",
   "perm.intro": "ಉತ್ತಮ ಅನುಭವಕ್ಕಾಗಿ ಕೆಲವು ಅನುಮತಿಗಳನ್ನು ನೀಡಿ.",
@@ -279,8 +280,8 @@ export const kn: Partial<Record<Key, string>> = {
   "new.useEnglish": "ಇಂಗ್ಲಿಷ್ ಬಳಸಿ",
   "new.to": "ಯಾರಿಗೆ",
   "new.when": "ಯಾವಾಗ",
-  "new.editWho": "ಯಾರಿಗೆ — ಬದಲಿಸಿ",
-  "new.editWhen": "ಯಾವಾಗ — ಬದಲಿಸಿ",
+  "new.editWho": "ಯಾರಿಗೆ: ಬದಲಿಸಿ",
+  "new.editWhen": "ಯಾವಾಗ: ಬದಲಿಸಿ",
   "new.passed": "ಆ ಸಮಯ ಕಳೆದಿದೆ. ಹೊಸ ಸಮಯ ಆರಿಸಿ.",
   "new.whichOne": "ಯಾವ {name}?",
   "new.whichOneGeneric": "ಯಾವುದು?",

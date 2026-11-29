@@ -33,6 +33,7 @@ export const gu: Partial<Record<Key, string>> = {
   "common.verified": "ચકાસાયેલ",
   "common.typeInstead": "તેના બદલે ટાઇપ કરો",
   "common.mobileNumber": "મોબાઇલ નંબર",
+  "common.notYet": "હજુ નહીં",
 
   "status.Scheduled": "નક્કી કરેલ",
   "status.Delivered": "પહોંચ્યું",
@@ -62,9 +63,9 @@ export const gu: Partial<Record<Key, string>> = {
   "nav.pending": "બાકી",
   "nav.pendingCount": "બાકી, તમારા માટે {n}",
 
-  "start.headline": "મહત્વની વાતો સંભળાવી જોઈએ —",
+  "start.headline": "મહત્વની વાતો સંભળાવી જોઈએ,",
   "start.heard": "ધ્યાનથી.", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "અવાજથી ચાલતી રિમાઇન્ડર એપ — મહત્વનું મોકલો, મેળવો અને ખરેખર ધ્યાન આપો.",
+  "start.body": "અવાજથી ચાલતી રિમાઇન્ડર એપ: મહત્વનું મોકલો, મેળવો અને ખરેખર ધ્યાન આપો.",
   "start.cta": "શરૂ કરો",
   "perm.title": "Heed સેટ કરો",
   "perm.intro": "સારા અનુભવ માટે થોડી પરવાનગીઓ આપો.",
@@ -279,8 +280,8 @@ export const gu: Partial<Record<Key, string>> = {
   "new.useEnglish": "અંગ્રેજી વાપરો",
   "new.to": "કોને",
   "new.when": "ક્યારે",
-  "new.editWho": "કોને — બદલો",
-  "new.editWhen": "ક્યારે — બદલો",
+  "new.editWho": "કોને: બદલો",
+  "new.editWhen": "ક્યારે: બદલો",
   "new.passed": "તે સમય વીતી ગયો. નવો સમય પસંદ કરો.",
   "new.whichOne": "કયા {name}?",
   "new.whichOneGeneric": "કયું?",

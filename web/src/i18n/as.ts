@@ -34,6 +34,7 @@ export const as: Partial<Record<Key, string>> = {
   "common.verified": "সত্যাপিত",
   "common.typeInstead": "সলনি টাইপ কৰক",
   "common.mobileNumber": "মোবাইল নম্বৰ",
+  "common.notYet": "এতিয়ালৈকে নাই",
 
   "status.Scheduled": "নিৰ্ধাৰিত",
   "status.Delivered": "পালে",
@@ -63,9 +64,9 @@ export const as: Partial<Record<Key, string>> = {
   "nav.pending": "বাকী",
   "nav.pendingCount": "বাকী, আপোনাৰ বাবে {n}",
 
-  "start.headline": "গুৰুত্বপূৰ্ণ কথা শুনা উচিত —",
+  "start.headline": "গুৰুত্বপূৰ্ণ কথা শুনা উচিত,",
   "start.heard": "মন দি।", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "মাতেৰে চলা সোঁৱৰণী এপ — গুৰুত্বপূৰ্ণ কথা পঠিয়াওক, লাভ কৰক আৰু সঁচাকৈয়ে মনোযোগ দিয়ক।",
+  "start.body": "মাতেৰে চলা সোঁৱৰণী এপ: গুৰুত্বপূৰ্ণ কথা পঠিয়াওক, লাভ কৰক আৰু সঁচাকৈয়ে মনোযোগ দিয়ক।",
   "start.cta": "আৰম্ভ কৰক",
   "perm.title": "Heed ছেট আপ কৰক",
   "perm.intro": "ভাল অভিজ্ঞতাৰ বাবে কিছুমান অনুমতি দিয়ক।",
@@ -280,8 +281,8 @@ export const as: Partial<Record<Key, string>> = {
   "new.useEnglish": "ইংৰাজী ব্যৱহাৰ কৰক",
   "new.to": "কাক",
   "new.when": "কেতিয়া",
-  "new.editWho": "কাক — সলনি কৰক",
-  "new.editWhen": "কেতিয়া — সলনি কৰক",
+  "new.editWho": "কাক: সলনি কৰক",
+  "new.editWhen": "কেতিয়া: সলনি কৰক",
   "new.passed": "সেই সময় পাৰ হ'ল। নতুন সময় বাছক।",
   "new.whichOne": "কোনজন {name}?",
   "new.whichOneGeneric": "কোনটো?",

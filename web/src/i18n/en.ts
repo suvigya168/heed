@@ -31,6 +31,7 @@ export const en = {
   "common.verified": "Verified",
   "common.typeInstead": "Type instead",
   "common.mobileNumber": "Mobile number",
+  "common.notYet": "Not yet",
 
   // Statuses
   "status.Scheduled": "Scheduled",

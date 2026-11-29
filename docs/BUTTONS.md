@@ -51,7 +51,7 @@ How each row was checked:
 | Contact History | Back · New reminder (prefilled) · tabs · card · Play | as above, for one contact | Clicked |
 | Reminder Detail | Back · Play/Hide player · Ring again · Timeline/Attempts/Details tabs | Previous · playback (no status change) · new attempt · switch view | Clicked |
 | Reminder Detail (error) | Try again · Open History | Reload · History | Open History: Clicked · Try again: Clicked (server stopped) |
-| Settings | Back · Save name · Ringtone row · Log out · Delete account · Delete permanently · Cancel | — | Clicked (Delete permanently on a throwaway account in milestone 2) |
+| Settings | Back · Save name · Ringtone row · Log out · Delete account · Delete permanently · Cancel | Previous · save the name · Ringtone · sign out · open the delete dialog · delete the account and its data · close the dialog | Clicked (Delete permanently on a throwaway account in milestone 2) |
 | Settings | Notifications Turn on / Turn off | Push on/off for this browser | Real device only (notifications blocked here) |
 | Settings | Audio test page · Delivery test page | Testing tools | Clicked (sweep) |
 | Ringtone | Back · Chime/Bell/Pulse · sliders · Play preview · Reset · Save | Preview each change · save to account | Clicked (sound itself not heard by the tester) |

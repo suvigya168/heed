@@ -33,6 +33,7 @@ export const pa: Partial<Record<Key, string>> = {
   "common.verified": "ਪੁਸ਼ਟੀ ਹੋਈ",
   "common.typeInstead": "ਟਾਈਪ ਕਰੋ",
   "common.mobileNumber": "ਮੋਬਾਈਲ ਨੰਬਰ",
+  "common.notYet": "ਹਾਲੇ ਨਹੀਂ",
 
   "status.Scheduled": "ਤੈਅ",
   "status.Delivered": "ਪਹੁੰਚਿਆ",
@@ -62,9 +63,9 @@ export const pa: Partial<Record<Key, string>> = {
   "nav.pending": "ਬਾਕੀ",
   "nav.pendingCount": "ਬਾਕੀ, ਤੁਹਾਡੇ ਲਈ {n}",
 
-  "start.headline": "ਜ਼ਰੂਰੀ ਗੱਲਾਂ ਸੁਣੀਆਂ ਜਾਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ —",
+  "start.headline": "ਜ਼ਰੂਰੀ ਗੱਲਾਂ ਸੁਣੀਆਂ ਜਾਣੀਆਂ ਚਾਹੀਦੀਆਂ ਹਨ,",
   "start.heard": "ਧਿਆਨ ਨਾਲ।", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "ਆਵਾਜ਼ ਨਾਲ ਚੱਲਣ ਵਾਲੀ ਰਿਮਾਈਂਡਰ ਐਪ — ਜ਼ਰੂਰੀ ਗੱਲਾਂ ਭੇਜੋ, ਪ੍ਰਾਪਤ ਕਰੋ ਅਤੇ ਸੱਚਮੁੱਚ ਉਨ੍ਹਾਂ ਵੱਲ ਧਿਆਨ ਦਿਓ।",
+  "start.body": "ਆਵਾਜ਼ ਨਾਲ ਚੱਲਣ ਵਾਲੀ ਰਿਮਾਈਂਡਰ ਐਪ: ਜ਼ਰੂਰੀ ਗੱਲਾਂ ਭੇਜੋ, ਪ੍ਰਾਪਤ ਕਰੋ ਅਤੇ ਸੱਚਮੁੱਚ ਉਨ੍ਹਾਂ ਵੱਲ ਧਿਆਨ ਦਿਓ।",
   "start.cta": "ਸ਼ੁਰੂ ਕਰੋ",
   "perm.title": "Heed ਸੈੱਟ ਕਰੋ",
   "perm.intro": "ਵਧੀਆ ਅਨੁਭਵ ਲਈ ਕੁਝ ਇਜਾਜ਼ਤਾਂ ਦਿਓ।",
@@ -279,8 +280,8 @@ export const pa: Partial<Record<Key, string>> = {
   "new.useEnglish": "ਅੰਗਰੇਜ਼ੀ ਵਰਤੋ",
   "new.to": "ਕਿਸਨੂੰ",
   "new.when": "ਕਦੋਂ",
-  "new.editWho": "ਕਿਸਨੂੰ — ਬਦਲੋ",
-  "new.editWhen": "ਕਦੋਂ — ਬਦਲੋ",
+  "new.editWho": "ਕਿਸਨੂੰ: ਬਦਲੋ",
+  "new.editWhen": "ਕਦੋਂ: ਬਦਲੋ",
   "new.passed": "ਉਹ ਸਮਾਂ ਲੰਘ ਗਿਆ। ਨਵਾਂ ਸਮਾਂ ਚੁਣੋ।",
   "new.whichOne": "ਕਿਹੜਾ {name}?",
   "new.whichOneGeneric": "ਕਿਹੜਾ?",

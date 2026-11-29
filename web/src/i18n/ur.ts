@@ -33,6 +33,7 @@ export const ur: Partial<Record<Key, string>> = {
   "common.verified": "تصدیق شدہ",
   "common.typeInstead": "ٹائپ کریں",
   "common.mobileNumber": "موبائل نمبر",
+  "common.notYet": "ابھی تک نہیں",
 
   "status.Scheduled": "طے شدہ",
   "status.Delivered": "پہنچ گیا",
@@ -62,9 +63,9 @@ export const ur: Partial<Record<Key, string>> = {
   "nav.pending": "باقی",
   "nav.pendingCount": "باقی، آپ کے لیے {n}",
 
-  "start.headline": "اہم باتیں سنی جانی چاہئیں —",
+  "start.headline": "اہم باتیں سنی جانی چاہئیں،",
   "start.heard": "دھیان سے۔", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "آواز سے چلنے والی یاد دہانی ایپ — اہم باتیں بھیجیں، پائیں اور واقعی ان پر توجہ دیں۔",
+  "start.body": "آواز سے چلنے والی یاد دہانی ایپ: اہم باتیں بھیجیں، پائیں اور واقعی ان پر توجہ دیں۔",
   "start.cta": "شروع کریں",
   "perm.title": "Heed سیٹ کریں",
   "perm.intro": "بہتر تجربے کے لیے کچھ اجازتیں دیں۔",
@@ -279,8 +280,8 @@ export const ur: Partial<Record<Key, string>> = {
   "new.useEnglish": "انگریزی استعمال کریں",
   "new.to": "کسے",
   "new.when": "کب",
-  "new.editWho": "کسے — بدلیں",
-  "new.editWhen": "کب — بدلیں",
+  "new.editWho": "کسے: بدلیں",
+  "new.editWhen": "کب: بدلیں",
   "new.passed": "وہ وقت گزر گیا۔ نیا وقت منتخب کریں۔",
   "new.whichOne": "کون سے {name}؟",
   "new.whichOneGeneric": "کون سا؟",

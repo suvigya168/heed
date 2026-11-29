@@ -34,6 +34,7 @@ export const or: Partial<Record<Key, string>> = {
   "common.verified": "ଯାଞ୍ଚିତ",
   "common.typeInstead": "ବଦଳରେ ଟାଇପ କରନ୍ତୁ",
   "common.mobileNumber": "ମୋବାଇଲ ନମ୍ବର",
+  "common.notYet": "ଏପର୍ଯ୍ୟନ୍ତ ନାହିଁ",
 
   "status.Scheduled": "ନିର୍ଦ୍ଧାରିତ",
   "status.Delivered": "ପହଞ୍ଚିଲା",
@@ -63,9 +64,9 @@ export const or: Partial<Record<Key, string>> = {
   "nav.pending": "ବାକି",
   "nav.pendingCount": "ବାକି, ଆପଣଙ୍କ ପାଇଁ {n}",
 
-  "start.headline": "ଜରୁରୀ କଥା ଶୁଣାଯିବା ଦରକାର —",
+  "start.headline": "ଜରୁରୀ କଥା ଶୁଣାଯିବା ଦରକାର,",
   "start.heard": "ଧ୍ୟାନରେ।", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "ସ୍ୱରରେ ଚାଲୁଥିବା ସ୍ମାରକ ଆପ — ଜରୁରୀ କଥା ପଠାନ୍ତୁ, ପାଆନ୍ତୁ ଏବଂ ପ୍ରକୃତରେ ଧ୍ୟାନ ଦିଅନ୍ତୁ।",
+  "start.body": "ସ୍ୱରରେ ଚାଲୁଥିବା ସ୍ମାରକ ଆପ: ଜରୁରୀ କଥା ପଠାନ୍ତୁ, ପାଆନ୍ତୁ ଏବଂ ପ୍ରକୃତରେ ଧ୍ୟାନ ଦିଅନ୍ତୁ।",
   "start.cta": "ଆରମ୍ଭ କରନ୍ତୁ",
   "perm.title": "Heed ସେଟ ଅପ କରନ୍ତୁ",
   "perm.intro": "ଭଲ ଅନୁଭବ ପାଇଁ କିଛି ଅନୁମତି ଦିଅନ୍ତୁ।",
@@ -280,8 +281,8 @@ export const or: Partial<Record<Key, string>> = {
   "new.useEnglish": "ଇଂରାଜୀ ବ୍ୟବହାର କରନ୍ତୁ",
   "new.to": "କାହାକୁ",
   "new.when": "କେବେ",
-  "new.editWho": "କାହାକୁ — ବଦଳାନ୍ତୁ",
-  "new.editWhen": "କେବେ — ବଦଳାନ୍ତୁ",
+  "new.editWho": "କାହାକୁ: ବଦଳାନ୍ତୁ",
+  "new.editWhen": "କେବେ: ବଦଳାନ୍ତୁ",
   "new.passed": "ସେହି ସମୟ ବିତିଗଲା। ନୂଆ ସମୟ ବାଛନ୍ତୁ।",
   "new.whichOne": "କେଉଁ {name}?",
   "new.whichOneGeneric": "କେଉଁଟି?",

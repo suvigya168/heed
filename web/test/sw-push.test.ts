@@ -58,3 +58,26 @@ describe("service worker push notification", () => {
     expect(n.options.body).toBe("You have a voice reminder. Tap to listen.");
   });
 });
+
+describe("Marathi push notification", () => {
+  it("shows the Marathi wording from the dictionary, in Devanagari", async () => {
+    const { tFor } = await import("../src/i18n");
+    const mr = {
+      lang: "mr-IN",
+      voiceReminder: tFor("mr", "in.voiceReminder")!,
+      someone: tFor("mr", "common.someone")!,
+      tap: tFor("mr", "push.notifTap")!,
+      plain: tFor("mr", "push.notifPlain")!,
+      defaultTitles: ["Voice reminder", tFor("mr", "new.defaultTitle")!],
+    };
+    for (const s of [mr.voiceReminder, mr.someone, mr.tap, mr.plain]) expect(s).toMatch(/[ऀ-ॿ]/);
+    const push = loadWorker(mr);
+    const named = await push({ senderName: "Asha", title: "Pay the rent" });
+    expect(named.title).toBe(`Asha · ${mr.voiceReminder}`);
+    expect(named.options.body).toBe(`“Pay the rent” · ${mr.tap}`);
+    expect(named.options.lang).toBe("mr-IN");
+    const plain = await push({ senderName: null, title: tFor("mr", "new.defaultTitle") });
+    expect(plain.title).toBe(`${mr.someone} · ${mr.voiceReminder}`);
+    expect(plain.options.body).toBe(mr.plain);
+  });
+});

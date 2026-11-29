@@ -34,6 +34,7 @@ export const ml: Partial<Record<Key, string>> = {
   "common.verified": "സ്ഥിരീകരിച്ചു",
   "common.typeInstead": "പകരം ടൈപ്പ് ചെയ്യുക",
   "common.mobileNumber": "മൊബൈൽ നമ്പർ",
+  "common.notYet": "ഇതുവരെ ഇല്ല",
 
   "status.Scheduled": "ഷെഡ്യൂൾ ചെയ്തു",
   "status.Delivered": "എത്തി",
@@ -63,9 +64,9 @@ export const ml: Partial<Record<Key, string>> = {
   "nav.pending": "ബാക്കി",
   "nav.pendingCount": "ബാക്കി, നിങ്ങൾക്ക് {n}",
 
-  "start.headline": "പ്രധാനപ്പെട്ടവ കേൾക്കപ്പെടണം —",
+  "start.headline": "പ്രധാനപ്പെട്ടവ കേൾക്കപ്പെടണം,",
   "start.heard": "ശ്രദ്ധയോടെ.", // REVIEW: wordplay on "heard." paraphrased
-  "start.body": "ശബ്ദം കൊണ്ട് പ്രവർത്തിക്കുന്ന ഓർമ്മപ്പെടുത്തൽ ആപ്പ് — പ്രധാനപ്പെട്ടത് അയയ്ക്കുക, സ്വീകരിക്കുക, ശരിക്കും ശ്രദ്ധിക്കുക.",
+  "start.body": "ശബ്ദം കൊണ്ട് പ്രവർത്തിക്കുന്ന ഓർമ്മപ്പെടുത്തൽ ആപ്പ്: പ്രധാനപ്പെട്ടത് അയയ്ക്കുക, സ്വീകരിക്കുക, ശരിക്കും ശ്രദ്ധിക്കുക.",
   "start.cta": "ആരംഭിക്കുക",
   "perm.title": "Heed സജ്ജമാക്കുക",
   "perm.intro": "മികച്ച അനുഭവത്തിനായി ചില അനുമതികൾ നൽകുക.",
@@ -280,8 +281,8 @@ export const ml: Partial<Record<Key, string>> = {
   "new.useEnglish": "ഇംഗ്ലീഷ് ഉപയോഗിക്കുക",
   "new.to": "ആർക്ക്",
   "new.when": "എപ്പോൾ",
-  "new.editWho": "ആർക്ക് — എഡിറ്റ് ചെയ്യുക",
-  "new.editWhen": "എപ്പോൾ — എഡിറ്റ് ചെയ്യുക",
+  "new.editWho": "ആർക്ക്: എഡിറ്റ് ചെയ്യുക",
+  "new.editWhen": "എപ്പോൾ: എഡിറ്റ് ചെയ്യുക",
   "new.passed": "ആ സമയം കഴിഞ്ഞു. പുതിയ സമയം തിരഞ്ഞെടുക്കുക.",
   "new.whichOne": "ഏത് {name}?",
   "new.whichOneGeneric": "ഏതാണ്?",
