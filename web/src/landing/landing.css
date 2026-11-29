@@ -379,3 +379,8 @@
   background: #0e0d0c;
   z-index: 2;
 }
+
+/* In right-to-left languages the hero line mirrors, so its rise meets the check mark. */
+[dir="rtl"] .landing .hero-line svg.line {
+  transform: scaleX(-1);
+}

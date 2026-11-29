@@ -14,7 +14,7 @@ import { useEffect, type RefObject } from "react";
  */
 export type ScrubRange = "cover" | "enter" | "contain" | "exit-crossing";
 
-const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
+const clamp01 = (n: number) => (n <= 0 ? 0 : n > 1 ? 1 : n);
 
 /** Progress for an element whose box is `top`/`height`, in a viewport `vh` tall. Pure, so it is unit-tested. */
 export function scrubProgress(range: ScrubRange, top: number, height: number, vh: number): number {
