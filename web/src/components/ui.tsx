@@ -1,6 +1,7 @@
 import { AlertCircle, ChevronLeft, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { t } from "../i18n";
 
 export function BackHeader({ title, to }: { title: string; to?: string }) {
   const navigate = useNavigate();
@@ -9,17 +10,17 @@ export function BackHeader({ title, to }: { title: string; to?: string }) {
       <button
         type="button"
         onClick={() => (to ? navigate(to) : navigate(-1))}
-        className="-ml-2 rounded-full p-2 hover:bg-peach/40"
-        aria-label="Back"
+        className="-ms-2 rounded-full p-2 hover:bg-peach/40"
+        aria-label={t("common.back")}
       >
-        <ChevronLeft className="h-6 w-6" />
+        <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
       </button>
       <h1 className="text-xl font-bold">{title}</h1>
     </header>
   );
 }
 
-export function Spinner({ label = "Loading" }: { label?: string }) {
+export function Spinner({ label = t("common.loading") }: { label?: string }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted" role="status">
       <Loader2 className="h-8 w-8 animate-spin text-orange" />
@@ -40,7 +41,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 export function DemoBadge() {
   return (
     <span className="inline-flex items-center rounded-full bg-peach px-2 py-0.5 text-xs font-semibold text-orange-dark">
-      Demo account
+      {t("common.demoAccount")}
     </span>
   );
 }
@@ -49,7 +50,7 @@ export function DemoBadge() {
 export function DemoBanner({ children }: { children?: ReactNode }) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-orange bg-peach/60 px-4 py-3" role="note">
-      <p className="text-sm font-extrabold tracking-wide text-orange-dark">DEMO MODE: no SMS was sent</p>
+      <p className="text-sm font-extrabold tracking-wide text-orange-dark">{t("common.demoMode")}</p>
       {children && <div className="mt-1 text-sm text-charcoal">{children}</div>}
     </div>
   );

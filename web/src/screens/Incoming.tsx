@@ -13,6 +13,7 @@ import { SpeechSession, getRecognitionCtor, type SpeechLang } from "../lib/speec
 import { useAuth } from "../state/auth";
 import { flushSync } from "react-dom";
 import { useLive } from "../state/live";
+import { t } from "../i18n";
 
 type Result = "heeded" | "ignored" | "missed" | "ended";
 interface Session {
@@ -107,7 +108,7 @@ export default function Incoming() {
         }
         return res.reminder;
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Something went wrong.");
+        setError(e instanceof Error ? e.message : t("common.somethingWrong"));
         return null;
       }
     },
@@ -223,7 +224,7 @@ export default function Incoming() {
     const ctor = getRecognitionCtor();
     if (!ctor) {
       setAckState("unavailable");
-      setAckMessage("Voice is not available here. Tap Heeded instead.");
+      setAckMessage(t("in.voiceUnavailable"));
       return;
     }
     setAckMessage(null);
@@ -247,7 +248,7 @@ export default function Incoming() {
         if (kind === "no_speech" || kind === "aborted") return;
         // The speech messages end with a typing hint meant for New Reminder; here the fallback is the Heeded button.
         const base = message.replace(/,? or type instead\.?$/i, ".").replace(/ Or type instead\.$/, "").replace(/\.\.$/, ".");
-        setAckMessage(`${base} You can tap Heeded.`);
+        setAckMessage(`${base} ${t("in.voiceError")}`);
       },
       onEnd: () => {
         ackSession.current = null;
@@ -312,14 +313,14 @@ export default function Incoming() {
   }
 
   /* ---------------- render ---------------- */
-  const senderName = reminder?.sender.displayName ?? "Someone";
+  const senderName = reminder?.sender.displayName ?? t("common.someone");
 
   if (result) {
     const views: Record<Result, { title: string; body: string; tone: string }> = {
-      heeded: { title: "Heeded ✓", body: `${senderName} has been told.`, tone: "text-sage-ink" },
-      ignored: { title: "Not now", body: `${senderName} will see that you chose not now.`, tone: "text-muted" },
-      missed: { title: "Missed", body: `You didn't answer in time. It's in Pending, and ${senderName} can ring again.`, tone: "text-orange-dark" },
-      ended: { title: "Session ended", body: "The reminder is in Pending. You can listen again from there.", tone: "text-orange-dark" },
+      heeded: { title: t("in.resultHeeded"), body: t("in.resultHeededBody", { name: senderName }), tone: "text-sage-ink" },
+      ignored: { title: t("common.notNow"), body: t("in.resultIgnoredBody", { name: senderName }), tone: "text-muted" },
+      missed: { title: t("in.resultMissed"), body: t("in.resultMissedBody", { name: senderName }), tone: "text-orange-dark" },
+      ended: { title: t("in.resultEnded"), body: t("in.resultEndedBody"), tone: "text-orange-dark" },
     };
     const v = views[result];
     return (
@@ -333,14 +334,14 @@ export default function Incoming() {
         )}
         <h1 className="rise-in mt-6 text-3xl font-extrabold">{v.title}</h1>
         <p className="rise-in-2 mt-3 text-lg">{v.body}</p>
-        {result === "heeded" && <p className="mt-2 max-w-xs text-sm text-muted">The reminder has been acknowledged and marked as Heeded.</p>}
+        {result === "heeded" && <p className="mt-2 max-w-xs text-sm text-muted">{t("in.resultHeededNote")}</p>}
         <div className="flex-1" />
         <Button className="mt-10 w-full" onClick={() => navigate("/home", { replace: true })}>
-          Done
+          {t("common.done")}
         </Button>
         {result !== "heeded" && (
           <Button variant="ghost" className="mt-2 w-full" onClick={() => navigate("/pending", { replace: true })}>
-            Open Pending
+            {t("in.openPending")}
           </Button>
         )}
       </main>
@@ -351,10 +352,10 @@ export default function Incoming() {
     return (
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <Phone className="h-10 w-10 text-muted" />
-        <h1 className="mt-4 text-xl font-bold">Nothing incoming</h1>
-        <p className="mt-2 text-sm text-muted">Reminders for you appear here when they are due.</p>
+        <h1 className="mt-4 text-xl font-bold">{t("in.nothing")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("in.nothingBody")}</p>
         <Button className="mt-6" onClick={() => navigate("/home")}>
-          Home
+          {t("common.home")}
         </Button>
       </main>
     );
@@ -367,13 +368,13 @@ export default function Incoming() {
           <Avatar name={senderName} size={112} />
         </div>
         <h1 className="mt-6 text-3xl font-extrabold">{senderName}</h1>
-        <p className="mt-1 text-muted">Scheduled voice reminder</p>
+        <p className="mt-1 text-muted">{t("in.scheduledVoice")}</p>
         <p className="mt-4 text-lg font-semibold">{reminder.title}</p>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm">
-          <Volume2 className="h-4 w-4" /> Message: {mmss(reminder.durationMs)}
+          <Volume2 className="h-4 w-4" /> {t("in.message", { length: mmss(reminder.durationMs) })}
         </p>
         <p className="mt-6 font-mono text-xl font-semibold" aria-live="polite">
-          Ringing… <span key={formatRing(remaining)} className="tick-in tabular-nums">{formatRing(remaining)}</span>
+          {t("in.ringing")} <span key={formatRing(remaining)} className="tick-in tabular-nums">{formatRing(remaining)}</span>
         </p>
         {soundBlocked && (
           <button
@@ -381,7 +382,7 @@ export default function Incoming() {
             onClick={() => void ringer.current.start(ringtone).then((ok) => setSoundBlocked(!ok))}
             className="mt-3 rounded-full bg-peach px-4 py-1.5 text-sm font-semibold text-orange-dark"
           >
-            Sound is off · tap to turn on
+            {t("in.soundOff")}
           </button>
         )}
         {error && (
@@ -397,11 +398,11 @@ export default function Incoming() {
               onClick={() => void notNow()}
               disabled={busy}
               className="flex h-16 w-16 items-center justify-center rounded-full border border-line bg-surface"
-              aria-label="Not now"
+              aria-label={t("common.notNow")}
             >
               <X className="h-7 w-7" />
             </button>
-            <span className="text-sm font-semibold">Not now</span>
+            <span className="text-sm font-semibold">{t("common.notNow")}</span>
           </div>
           <div className="flex flex-col items-center gap-2">
             <button
@@ -409,11 +410,11 @@ export default function Incoming() {
               onClick={() => void accept()}
               disabled={busy}
               className="flex h-16 w-16 items-center justify-center rounded-full bg-orange text-white shadow-lg"
-              aria-label="Accept"
+              aria-label={t("in.accept")}
             >
               <Phone className="h-7 w-7" fill="currentColor" />
             </button>
-            <span className="text-sm font-semibold">Accept</span>
+            <span className="text-sm font-semibold">{t("in.accept")}</span>
           </div>
         </div>
       </main>
@@ -424,15 +425,15 @@ export default function Incoming() {
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
       <header className="flex items-center gap-3">
-        <button type="button" onClick={() => void leave()} className="-ml-2 rounded-full p-2 hover:bg-peach/40" aria-label="Leave">
-          <ChevronLeft className="h-6 w-6" />
+        <button type="button" onClick={() => void leave()} className="-ms-2 rounded-full p-2 hover:bg-peach/40" aria-label={t("in.leave")}>
+          <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
         </button>
         <span className="rounded-full" style={{ viewTransitionName: "sender-avatar" }}>
           <Avatar name={senderName} size={40} />
         </span>
         <div>
           <p className="font-bold leading-tight">{senderName}</p>
-          <p className="text-xs text-muted">Voice reminder</p>
+          <p className="text-xs text-muted">{t("new.defaultTitle")}</p>
         </div>
       </header>
       <p className="mt-5 rounded-full bg-surface px-4 py-2 text-center font-semibold">{reminder.title}</p>
@@ -462,7 +463,7 @@ export default function Incoming() {
           }}
           errorActions={
             <button type="button" onClick={() => void endSession()} className="rounded-full border border-danger/30 bg-surface px-4 py-2 text-sm font-semibold text-danger-ink">
-              End session
+              {t("in.endSession")}
             </button>
           }
         />
@@ -473,10 +474,10 @@ export default function Incoming() {
           {ackState === "heard" && heard ? (
             <div className="flex items-center justify-between gap-3">
               <p className="flex items-center gap-2 font-semibold text-sage-ink">
-                <Check className="h-5 w-5" /> Heard: “{heard}”
+                <Check className="h-5 w-5" /> {t("in.heard", { words: heard })}
               </p>
               <button type="button" onClick={undo} className="inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-sm font-semibold">
-                <Undo2 className="h-4 w-4" /> Undo
+                <Undo2 className="h-4 w-4" /> {t("in.undo")}
               </button>
             </div>
           ) : (
@@ -489,14 +490,14 @@ export default function Incoming() {
                 }}
                 disabled={ackState === "listening" || audioPlaying}
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${ackState === "listening" ? "ring-pulse bg-orange text-white" : "bg-surface text-orange"}`}
-                aria-label="Say Heeded"
+                aria-label={t("in.sayHeededLabel")}
               >
                 <Mic className="h-5 w-5" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">Say “Heeded” to confirm</p>
+                <p className="font-semibold">{t("in.sayHeeded")}</p>
                 <p className="text-xs text-muted">
-                  {ackState === "listening" ? "Listening…" : audioPlaying ? "Paused while the message plays" : "Tap the mic to speak, or tap Heeded"}
+                  {ackState === "listening" ? t("in.listening") : audioPlaying ? t("in.paused") : t("in.tapMic")}
                 </p>
               </div>
               <div className="flex gap-1">
@@ -536,13 +537,13 @@ export default function Incoming() {
       <div className="flex-1" />
       <div className="mt-8 grid grid-cols-2 gap-3">
         <Button variant="outline" onClick={() => void notNow()} disabled={!completed || busy}>
-          Not now
+          {t("common.notNow")}
         </Button>
         <Button onClick={() => void markHeeded()} disabled={!completed || busy} icon={<Check className="h-5 w-5" />} className={completed ? "bg-success hover:bg-success" : ""}>
           Heeded
         </Button>
       </div>
-      {!completed && <p className="mt-2 text-center text-xs text-muted">Listen till the end to acknowledge.</p>}
+      {!completed && <p className="mt-2 text-center text-xs text-muted">{t("err.not_listened")}</p>}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReminderStatus } from "../api/client";
+import { t } from "../i18n";
 
 /**
  * Status chip. Colours come from CSS variables (--chip-<status>-bg / -fg) in
@@ -6,6 +7,6 @@ import type { ReminderStatus } from "../api/client";
  */
 export default function StatusChip({ status }: { status: ReminderStatus }) {
   return (
-    <span className={`status-chip chip-${status.toLowerCase()} inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold`}>{status}</span>
+    <span className={`status-chip chip-${status.toLowerCase()} inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold`}>{t(`status.${status}`)}</span>
   );
 }

@@ -1,6 +1,7 @@
 import { WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLive } from "../state/live";
+import { t } from "../i18n";
 
 /**
  * Says plainly when Heed cannot reach the server: the device is offline, or
@@ -41,8 +42,8 @@ export default function OfflineBanner() {
       <WifiOff className="h-4 w-4 shrink-0" />
       <span>
         {online
-          ? "Can't reach Heed right now. Reconnecting… Reminders will appear when the connection is back."
-          : "You're offline. Heed needs a connection to send or receive reminders."}
+          ? t("app.serverDown")
+          : t("app.offline")}
       </span>
     </div>
   );

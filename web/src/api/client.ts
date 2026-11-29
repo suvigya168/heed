@@ -1,4 +1,13 @@
 import type { RingtoneSettings } from "../lib/ringtone";
+import { t, type Key, type Lang } from "../i18n";
+
+/** Known server error codes get a translated message; anything else keeps the server's text. */
+function errorMessage(code: string, data: Record<string, unknown>, fallback: string): string {
+  const key = `err.${code}` as Key;
+  const vars = { s: Number(data.retryAfterSec ?? 0), n: Number(data.attemptsLeft ?? 0) };
+  const text = t(key, vars);
+  return text === key ? fallback : text;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -20,6 +29,7 @@ export interface SelfUser {
   createdAt: number;
   ringtone: RingtoneSettings;
   theme: "system" | "light" | "dark";
+  language: Lang | null;
 }
 
 export type SmsMode = "demo" | "not_configured" | "live";
@@ -111,7 +121,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
       body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
     });
   } catch {
-    throw new ApiError(0, "network", "Cannot reach Heed. Check your connection and try again.");
+    throw new ApiError(0, "network", t("err.network"));
   }
   const text = await res.text();
   let data: Record<string, unknown> = {};
@@ -123,7 +133,7 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   if (!res.ok) {
     const code = typeof data.error === "string" ? data.error : "http_error";
     const message = typeof data.message === "string" ? data.message : `Request failed (${res.status}).`;
-    throw new ApiError(res.status, code, message, data);
+    throw new ApiError(res.status, code, errorMessage(code, data, message), data);
   }
   return data as T;
 }

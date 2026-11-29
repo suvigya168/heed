@@ -5,6 +5,7 @@ import { audioUrl, type Reminder } from "../api/client";
 import { formatWhen, mmss } from "../lib/format";
 import Player from "./Player";
 import StatusChip from "./StatusChip";
+import { t } from "../i18n";
 
 /**
  * One reminder in a History list. Tapping opens Reminder Detail. Play is
@@ -14,16 +15,16 @@ export default function ReminderCard({ r }: { r: Reminder }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const attempts = r.attempts?.length ?? 0;
-  const from = r.sender.displayName ?? "Someone";
-  const to = r.recipient.displayName ?? "Someone";
+  const from = r.sender.displayName ?? t("common.someone");
+  const to = r.recipient.displayName ?? t("common.someone");
   return (
     <li className="rounded-2xl border border-line bg-surface">
       <div className="flex items-start gap-3 p-3">
         <button
           type="button"
           onClick={() => navigate(`/reminders/${r.id}`)}
-          className="flex min-w-0 flex-1 items-start gap-3 text-left"
-          aria-label={`Open details for ${r.title}`}
+          className="flex min-w-0 flex-1 items-start gap-3 text-start"
+          aria-label={t("history.openDetails", { title: r.title })}
         >
           <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${r.role === "sent" ? "bg-peach" : "bg-sage/30"}`}>
             {r.role === "sent" ? <ArrowUpRight className="h-5 w-5 text-orange-dark" /> : <ArrowDownLeft className="h-5 w-5 text-sage-ink" />}
@@ -35,9 +36,9 @@ export default function ReminderCard({ r }: { r: Reminder }) {
             </span>
             <span className="block truncate text-xs text-muted">
               {formatWhen(r.scheduledAt)} · {mmss(r.durationMs)}
-              {attempts > 1 ? ` · ${attempts} attempts` : ""}
+              {attempts > 1 ? ` · ${t("pending.attempts", { n: attempts })}` : ""}
             </span>
-            {r.heededAt && <span className="block text-xs font-semibold text-sage-ink">Heeded {formatWhen(r.heededAt)}</span>}
+            {r.heededAt && <span className="block text-xs font-semibold text-sage-ink">{t("history.heededAt", { when: formatWhen(r.heededAt) })}</span>}
           </span>
         </button>
         <div className="flex flex-col items-end gap-2">
@@ -47,10 +48,10 @@ export default function ReminderCard({ r }: { r: Reminder }) {
             onClick={() => setOpen((v) => !v)}
             className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold"
             aria-expanded={open}
-            aria-label={open ? `Hide player for ${r.title}` : `Play ${r.title}`}
+            aria-label={open ? t("history.hideTitle", { title: r.title }) : t("history.playTitle", { title: r.title })}
           >
             {open ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {open ? "Hide" : "Play"}
+            {open ? t("common.hide") : t("common.play")}
           </button>
         </div>
       </div>

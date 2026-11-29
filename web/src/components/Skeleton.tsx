@@ -1,5 +1,6 @@
+import { t } from "../i18n";
 /** Card-shaped placeholders shown while a list loads (announced once to screen readers). */
-export function SkeletonList({ rows = 3, label = "Loading" }: { rows?: number; label?: string }) {
+export function SkeletonList({ rows = 3, label = t("common.loading") }: { rows?: number; label?: string }) {
   return (
     <div role="status" aria-label={`${label}…`} className="space-y-2">
       {Array.from({ length: rows }, (_, i) => (

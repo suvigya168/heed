@@ -2,6 +2,7 @@ import { Lock, Pause, Play, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { mmss } from "../lib/format";
 import { ErrorNote } from "./ui";
+import { t } from "../i18n";
 
 export const SPEEDS = [1, 1.25, 1.5, 2] as const;
 const SPEED_KEY = "heed.playbackRate";
@@ -61,8 +62,8 @@ export default function Player(props: {
     }
     try {
       const res = await fetch(src, { headers: { Range: "bytes=0-0" }, credentials: "same-origin" });
-      if (res.status === 404) throw new Error("This recording is missing. It may have been deleted.");
-      if (!res.ok) throw new Error("Could not load the recording.");
+      if (res.status === 404) throw new Error(t("player.missing"));
+      if (!res.ok) throw new Error(t("player.loadError"));
       await res.body?.cancel();
       setLoad("ready");
     } catch (e) {
@@ -99,10 +100,10 @@ export default function Player(props: {
       const name = (e as DOMException)?.name;
       setError(
         name === "NotSupportedError"
-          ? "This recording cannot be played in this browser."
+          ? t("player.unsupported")
           : name === "NotAllowedError"
-            ? "Playback was blocked. Tap play again."
-            : "Playback could not start.",
+            ? t("player.blocked")
+            : t("player.couldNotStart"),
       );
     }
   }
@@ -162,7 +163,7 @@ export default function Player(props: {
           }}
           onError={() => {
             setPlaying(false);
-            setError("This recording could not be played. It may be damaged or in a format this browser does not support.");
+            setError(t("player.damaged"));
           }}
         />
       )}
@@ -173,9 +174,9 @@ export default function Player(props: {
           onClick={() => void toggle()}
           disabled={load !== "ready"}
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-orange text-white disabled:opacity-50"
-          aria-label={playing ? "Pause" : "Play"}
+          aria-label={playing ? t("common.pause") : t("common.play")}
         >
-          {playing ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ml-0.5 h-6 w-6" fill="currentColor" />}
+          {playing ? <Pause className="h-6 w-6" fill="currentColor" /> : <Play className="ms-0.5 h-6 w-6" fill="currentColor" />}
         </button>
         <div className="min-w-0 flex-1">
           <input
@@ -189,7 +190,7 @@ export default function Player(props: {
               if (audio.current && !locked) audio.current.currentTime = Number(e.target.value);
             }}
             className="w-full accent-orange disabled:cursor-not-allowed"
-            aria-label={locked ? "Progress (seeking locked until you listen to the end)" : "Seek"}
+            aria-label={locked ? t("player.progressLocked") : t("player.seek")}
           />
           <div className="flex justify-between font-mono text-xs text-muted">
             <span>{mmss(Math.min(current, durationSec) * 1000)}</span>
@@ -205,9 +206,9 @@ export default function Player(props: {
           disabled={locked || load !== "ready"}
           className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-peach/40 disabled:text-muted"
         >
-          <RotateCcw className="h-4 w-4" /> Replay
+          <RotateCcw className="h-4 w-4" /> {t("player.replay")}
         </button>
-        <div className="flex gap-1" role="group" aria-label="Playback speed">
+        <div className="flex gap-1" role="group" aria-label={t("player.speed")}>
           {SPEEDS.map((v) => (
             <button
               key={v}
@@ -226,21 +227,21 @@ export default function Player(props: {
         <p className={`mt-3 flex items-center gap-1.5 text-sm ${locked ? "text-muted" : "text-sage-ink"}`} role="status">
           {locked ? (
             <>
-              <Lock className="h-4 w-4" /> Listen till the end to acknowledge.
+              <Lock className="h-4 w-4" /> {t("err.not_listened")}
             </>
           ) : (
-            "Listened to the end."
+            t("player.listened")
           )}
         </p>
       )}
 
-      {load === "checking" && <p className="mt-3 text-sm text-muted">Loading recording…</p>}
+      {load === "checking" && <p className="mt-3 text-sm text-muted">{t("player.loading")}</p>}
       {error && (
         <div className="mt-3 space-y-2">
           <ErrorNote>{error}</ErrorNote>
           <div className="flex gap-2">
             <button type="button" onClick={() => void retry()} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold">
-              Try again
+              {t("common.tryAgain")}
             </button>
             {props.errorActions}
           </div>

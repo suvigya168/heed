@@ -19,6 +19,7 @@ import Profile from "./screens/Profile";
 import Settings from "./screens/Settings";
 import { AuthProvider, useAuth } from "./state/auth";
 import { LiveProvider } from "./state/live";
+import { I18nProvider } from "./i18n";
 import IncomingGate from "./components/IncomingGate";
 import BottomBar, { BOTTOM_BAR_PATHS } from "./components/BottomBar";
 import OfflineBanner from "./components/OfflineBanner";
@@ -28,6 +29,7 @@ import IncomingLink from "./screens/IncomingLink";
 import ServiceWorkerBridge from "./components/ServiceWorkerBridge";
 import Pending from "./screens/Pending";
 import RingtoneSettings from "./screens/RingtoneSettings";
+import { t } from "./i18n";
 
 /** Shown while the account loads, or when the server cannot be reached. */
 function Gate({ children }: { children: ReactNode }) {
@@ -37,7 +39,7 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <main className="flex flex-1 flex-col justify-center gap-4 px-6">
         <ErrorNote>{state.message}</ErrorNote>
-        <Button onClick={() => void refresh()}>Try again</Button>
+        <Button onClick={() => void refresh()}>{t("common.tryAgain")}</Button>
       </main>
     );
   }
@@ -62,6 +64,12 @@ function SignedOutOnly({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Feeds the account's language (when signed in) into the i18n provider. */
+function LanguageBridge({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return <I18nProvider accountLang={user?.language}>{children}</I18nProvider>;
+}
+
 /** The bottom bar lives outside the screen transition, so it stays put and its indicator slides. */
 function ShellBottomBar() {
   const { pathname } = useLocation();
@@ -83,6 +91,7 @@ function ScreenTransition({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
+      <LanguageBridge>
       <LiveProvider>
       <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
         <Gate>
@@ -118,6 +127,7 @@ export default function App() {
         </Gate>
       </div>
       </LiveProvider>
+      </LanguageBridge>
     </AuthProvider>
   );
 }

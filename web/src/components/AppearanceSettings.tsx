@@ -4,11 +4,12 @@ import { api, type SelfUser } from "../api/client";
 import { applyTheme, type ThemeChoice } from "../lib/theme";
 import { useAuth } from "../state/auth";
 import { ErrorNote } from "./ui";
+import { t, type Key } from "../i18n";
 
-const OPTIONS: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { id: "system", label: "System", icon: Monitor },
-  { id: "light", label: "Light", icon: Sun },
-  { id: "dark", label: "Dark", icon: Moon },
+const OPTIONS: { id: ThemeChoice; label: Key; icon: typeof Sun }[] = [
+  { id: "system", label: "settings.system", icon: Monitor },
+  { id: "light", label: "settings.light", icon: Sun },
+  { id: "dark", label: "settings.dark", icon: Moon },
 ];
 
 /** Settings: System / Light / Dark. Applied at once, saved to the account (follows you to every device). */
@@ -27,15 +28,15 @@ export default function AppearanceSettings() {
       auth.setSignedIn(res.user, false);
     } catch (e) {
       applyTheme(previous);
-      setError(e instanceof Error ? e.message : "Could not save the appearance.");
+      setError(e instanceof Error ? e.message : t("settings.appearanceError"));
     }
   }
 
   return (
     <section className="mt-3 rounded-2xl border border-line bg-surface p-4">
-      <p className="font-semibold">Appearance</p>
-      <p className="text-sm text-muted">System follows your device. Saved to your account.</p>
-      <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Appearance">
+      <p className="font-semibold">{t("settings.appearance")}</p>
+      <p className="text-sm text-muted">{t("settings.appearanceDesc")}</p>
+      <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("settings.appearance")}>
         {OPTIONS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -47,7 +48,7 @@ export default function AppearanceSettings() {
               current === id ? "border-orange bg-peach text-orange-dark" : "border-line bg-surface"
             }`}
           >
-            <Icon className="h-4 w-4" /> {label}
+            <Icon className="h-4 w-4" /> {t(label)}
           </button>
         ))}
       </div>

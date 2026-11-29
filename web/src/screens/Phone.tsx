@@ -5,6 +5,7 @@ import { ApiError, api, type OtpIssued, type SmsMode } from "../api/client";
 import Button from "../components/Button";
 import { BackHeader, ErrorNote } from "../components/ui";
 import { savePendingOtp } from "../lib/pendingOtp";
+import { t } from "../i18n";
 
 export default function Phone() {
   const navigate = useNavigate();
@@ -35,9 +36,9 @@ export default function Phone() {
       navigate("/signup/otp");
     } catch (err) {
       if (err instanceof ApiError && err.code === "cooldown") {
-        setError(`${err.message} (${err.body.retryAfterSec as number}s)`);
+        setError(t("err.cooldown", { s: err.body.retryAfterSec as number }));
       } else {
-        setError(err instanceof Error ? err.message : "Could not request a code.");
+        setError(err instanceof Error ? err.message : t("phone.couldNotRequest"));
       }
     } finally {
       setBusy(false);
@@ -46,13 +47,13 @@ export default function Phone() {
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
-      <BackHeader title="Your phone number" to="/setup/permissions" />
-      <p className="mt-4 text-muted">We will check it with a 6-digit code. Others on Heed find you by this number.</p>
+      <BackHeader title={t("phone.title")} to="/setup/permissions" />
+      <p className="mt-4 text-muted">{t("phone.intro")}</p>
 
       <form className="mt-6 flex flex-1 flex-col" onSubmit={submit}>
         <div className="flex gap-3">
           <label htmlFor="cc" className="w-24">
-            <span className="mb-1 block text-sm font-semibold">Code</span>
+            <span className="mb-1 block text-sm font-semibold">{t("phone.code")}</span>
             <input
               id="cc"
               value={country}
@@ -62,7 +63,7 @@ export default function Phone() {
             />
           </label>
           <label htmlFor="num" className="flex-1">
-            <span className="mb-1 block text-sm font-semibold">Mobile number</span>
+            <span className="mb-1 block text-sm font-semibold">{t("common.mobileNumber")}</span>
             <input
               id="num"
               value={number}
@@ -79,12 +80,11 @@ export default function Phone() {
         <div className="mt-4 space-y-3">
           {sms?.smsMode === "demo" && (
             <p className="rounded-xl bg-peach/60 px-3 py-2 text-sm">
-              <strong>Demo mode:</strong> SMS key not set, so no SMS will be sent. Your code will be shown on the next
-              screen.
+              {t("phone.demoNote")}
             </p>
           )}
-          {blocked && <ErrorNote>{sms?.smsStatus ?? "SMS provider not configured"} Sign-in is unavailable.</ErrorNote>}
-          {smsError && <ErrorNote>Cannot reach Heed. Check your connection.</ErrorNote>}
+          {blocked && <ErrorNote>{t("phone.notConfigured")}</ErrorNote>}
+          {smsError && <ErrorNote>{t("common.cannotReach")}</ErrorNote>}
           {error && <ErrorNote>{error}</ErrorNote>}
         </div>
 
@@ -93,9 +93,9 @@ export default function Phone() {
           type="submit"
           className="mt-8 w-full"
           disabled={busy || blocked || digits.length < 6}
-          icon={<ArrowRight className="order-last h-5 w-5" />}
+          icon={<ArrowRight className="order-last h-5 w-5 rtl:rotate-180" />}
         >
-          {busy ? "Requesting code…" : "Get code"}
+          {busy ? t("phone.requesting") : t("phone.getCode")}
         </Button>
       </form>
     </main>

@@ -13,19 +13,19 @@ import {
 } from "../lib/permissions";
 import { useAuth } from "../state/auth";
 import { pushCapability } from "../lib/push";
+import { t } from "../i18n";
 
-const BLOCKED_HELP = "Blocked. Tap the lock icon in the address bar to allow it.";
 
 function stateText(state: PermState, unsupported: string): string | null {
   switch (state) {
     case "granted":
-      return "Allowed";
+      return t("perm.allowed");
     case "denied":
-      return BLOCKED_HELP;
+      return t("perm.blocked");
     case "unsupported":
       return unsupported;
     case "error":
-      return "Something went wrong. Tap to try again.";
+      return t("perm.error");
     default:
       return null;
   }
@@ -50,7 +50,7 @@ function PermissionRow(props: {
       onClick={onRequest}
       disabled={busy || done || state === "unsupported"}
       aria-pressed={done}
-      className="flex w-full items-start gap-4 rounded-2xl border border-line bg-surface p-4 text-left disabled:cursor-default"
+      className="flex w-full items-start gap-4 rounded-2xl border border-line bg-surface p-4 text-start disabled:cursor-default"
     >
       <span className="mt-0.5 text-charcoal">{icon}</span>
       <span className="flex-1">
@@ -98,40 +98,40 @@ export default function Permissions() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="-ml-2 rounded-full p-2 hover:bg-peach/40"
-          aria-label="Back"
+          className="-ms-2 rounded-full p-2 hover:bg-peach/40"
+          aria-label={t("common.back")}
         >
-          <ChevronLeft className="h-6 w-6" />
+          <ChevronLeft className="h-6 w-6 rtl:rotate-180" />
         </button>
-        <h1 className="text-xl font-bold">Set up Heed</h1>
+        <h1 className="text-xl font-bold">{t("perm.title")}</h1>
       </header>
-      <p className="mt-4 text-muted">Allow a few permissions to get the best experience.</p>
+      <p className="mt-4 text-muted">{t("perm.intro")}</p>
 
       <div className="mt-6 flex flex-col gap-3">
         <PermissionRow
           icon={<Mic className="h-6 w-6" />}
-          title="Microphone"
-          description="Record voice reminders and speak commands."
+          title={t("perm.mic")}
+          description={t("perm.micDesc")}
           state={mic}
-          unsupportedText="Not available here. Open Heed over HTTPS or on localhost. You can still type instead."
+          unsupportedText={t("perm.micUnsupported")}
           busy={busy !== null}
           onRequest={() => run("mic", requestMicrophone, setMic)}
         />
         <PermissionRow
           icon={<Bell className="h-6 w-6" />}
-          title="Notifications"
-          description="Alert you when a reminder arrives."
+          title={t("perm.notif")}
+          description={t("perm.notifDesc")}
           state={notif}
-          unsupportedText={pushCapability() === "insecure" ? "Push needs HTTPS or localhost. You will see reminders when you open Heed." : "This browser does not support notifications. You will see reminders when you open Heed."}
+          unsupportedText={pushCapability() === "insecure" ? t("perm.notifInsecure") : t("perm.notifUnsupported")}
           busy={busy !== null}
           onRequest={() => run("notif", requestNotifications, setNotif)}
         />
         <PermissionRow
           icon={<Volume2 className="h-6 w-6" />}
-          title="Sound"
-          description="Play incoming reminders and voice notes."
+          title={t("perm.sound")}
+          description={t("perm.soundDesc")}
           state={sound}
-          unsupportedText="This browser cannot play app sounds."
+          unsupportedText={t("perm.soundUnsupported")}
           busy={busy !== null}
           onRequest={() => run("sound", enableSound, setSound)}
         />
@@ -140,11 +140,11 @@ export default function Permissions() {
       <div className="flex-1" />
 
       <Button className="mt-8 w-full" onClick={() => navigate(auth.state.status === "signedIn" ? "/home" : "/signup/phone")}>
-        Continue
+        {t("common.continue")}
       </Button>
       <p className="mt-4 flex items-start gap-2 text-sm text-muted">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        You can enable these later from your browser settings.
+        {t("perm.later")}
       </p>
     </main>
   );

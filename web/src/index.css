@@ -105,7 +105,8 @@
 }
 
 @theme {
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  /* System fonts only (no downloads). Nirmala UI covers the Indic scripts on Windows; Noto on Android/Linux. */
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Nirmala UI", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Kannada", "Noto Sans Oriya", "Noto Sans Gujarati", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
 }
 
 .status-chip {

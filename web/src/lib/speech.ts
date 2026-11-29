@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 /**
  * Thin wrapper over the browser's Web Speech API (no paid services).
  * Every failure is reported as a kind with a plain message and keeps the
@@ -59,23 +60,23 @@ export function mapSpeechError(code: string): SpeechErrorKind {
 export function speechErrorMessage(kind: SpeechErrorKind, lang: SpeechLang): string {
   switch (kind) {
     case "unsupported":
-      return "Voice input is not available in this browser. Type the details instead, or use Chrome.";
+      return t("speech.unsupported");
     case "denied":
-      return "Microphone access is blocked. Tap the lock icon in the address bar, allow Microphone, then try again. Or type instead.";
+      return t("speech.denied");
     case "language":
       return lang === "hi-IN"
-        ? "Hindi voice input is not available here. Try English, or type instead."
-        : "This language is not available for voice input here. Type instead.";
+        ? t("speech.languageHi")
+        : t("speech.language");
     case "network":
-      return "Voice input needs an internet connection (Chrome sends speech to its online service). Check your connection or type instead.";
+      return t("speech.network");
     case "no_speech":
-      return "I didn't hear anything. Tap the mic and try again, or type instead.";
+      return t("speech.noSpeech");
     case "audio":
-      return "No microphone was found. Connect one, or type instead.";
+      return t("speech.audio");
     case "aborted":
-      return "Listening stopped. Tap the mic to try again, or type instead.";
+      return t("speech.aborted");
     default:
-      return "Voice input stopped unexpectedly. Try again, or type instead.";
+      return t("speech.unknown");
   }
 }
 

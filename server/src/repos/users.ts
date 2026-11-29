@@ -13,6 +13,7 @@ export interface User {
   createdAt: number;
   ringtone: string | null;
   theme: string | null;
+  language: string | null;
 }
 
 /** Ringtone settings. The sound itself is synthesised in the browser; only these numbers are stored. */
@@ -35,7 +36,7 @@ export function getUserByPhone(db: DB, phone: string): User | undefined {
 }
 
 export function createUser(db: DB, phone: string, authMode: AuthMode, now: number): User {
-  const user: User = { id: crypto.randomUUID(), phone, displayName: null, photoPath: null, authMode, createdAt: now, ringtone: null, theme: null };
+  const user: User = { id: crypto.randomUUID(), phone, displayName: null, photoPath: null, authMode, createdAt: now, ringtone: null, theme: null, language: null };
   db.prepare(
     "INSERT INTO users (id, phone, displayName, photoPath, authMode, createdAt) VALUES (@id, @phone, @displayName, @photoPath, @authMode, @createdAt)",
   ).run(user);
@@ -51,6 +52,14 @@ export type Theme = (typeof THEMES)[number];
 
 export function setTheme(db: DB, id: string, theme: Theme): void {
   db.prepare("UPDATE users SET theme = ? WHERE id = ?").run(theme, id);
+}
+
+/** Interface languages offered (English is the fallback for any missing text). */
+export const LANGUAGES = ["en", "hi", "pa", "ur", "kn", "or", "gu", "as", "ta", "ml"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+export function setLanguage(db: DB, id: string, language: Language): void {
+  db.prepare("UPDATE users SET language = ? WHERE id = ?").run(language, id);
 }
 
 export function setRingtone(db: DB, id: string, ringtone: Ringtone): void {
@@ -78,5 +87,6 @@ export function toSelfView(user: User) {
     createdAt: user.createdAt,
     ringtone: parseRingtone(user.ringtone),
     theme: (THEMES as readonly string[]).includes(user.theme ?? "") ? (user.theme as Theme) : "system",
+    language: (LANGUAGES as readonly string[]).includes(user.language ?? "") ? (user.language as Language) : null,
   };
 }

@@ -1,6 +1,7 @@
 import { BellRing, Home, Mic } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLive } from "../state/live";
+import { langInfo, t } from "../i18n";
 
 /** Screens that show the bottom bar. It is rendered once by App, so its indicator can slide between items. */
 export const BOTTOM_BAR_PATHS = [/^\/home$/, /^\/pending$/, /^\/history$/, /^\/history\/contact\//];
@@ -16,7 +17,7 @@ export default function BottomBar() {
   return (
     <nav
       className="sticky bottom-0 z-20 mt-auto grid grid-cols-3 items-center border-t border-line bg-ivory/95 px-6 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur"
-      aria-label="Main"
+      aria-label={t("nav.main")}
     >
       {/* Active indicator: one pill that slides between Home and Pending. */}
       <span
@@ -24,21 +25,21 @@ export default function BottomBar() {
         style={{ opacity: active ? 1 : 0 }}
         aria-hidden="true"
       >
-        <span className="flex w-1/3 justify-center" style={{ transform: `translateX(${active === "pending" ? 200 : 0}%)`, transition: "inherit" }}>
+        <span className="flex w-1/3 justify-center" style={{ transform: `translateX(${active === "pending" ? (langInfo().dir === "rtl" ? -200 : 200) : 0}%)`, transition: "inherit" }}>
           <span className="h-1 w-10 rounded-b-full bg-accent" />
         </span>
       </span>
 
       <button type="button" className={item(active === "home")} onClick={() => navigate("/home")} aria-current={active === "home" ? "page" : undefined}>
         <Home className="h-6 w-6" />
-        Home
+        {t("common.home")}
       </button>
       <div className="flex justify-center">
         <button
           type="button"
           onClick={() => navigate("/new?listen=1")}
           className="-mt-8 flex h-16 w-16 items-center justify-center rounded-full bg-orange text-white shadow-lg ring-4 ring-ivory"
-          aria-label="Speak a new reminder"
+          aria-label={t("nav.speak")}
         >
           <Mic className="h-7 w-7" />
         </button>
@@ -47,7 +48,7 @@ export default function BottomBar() {
         type="button"
         className={item(active === "pending")}
         onClick={() => navigate("/pending")}
-        aria-label={`Pending, ${pendingCount} for you`}
+        aria-label={t("nav.pendingCount", { n: pendingCount })}
         aria-current={active === "pending" ? "page" : undefined}
       >
         <span className="relative">
@@ -55,13 +56,13 @@ export default function BottomBar() {
           {pendingCount > 0 && (
             <span
               key={pendingCount}
-              className="pop-in absolute -right-3 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent"
+              className="pop-in absolute -end-3 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent"
             >
               {pendingCount > 99 ? "99+" : pendingCount}
             </span>
           )}
         </span>
-        Pending
+        {t("nav.pending")}
       </button>
     </nav>
   );

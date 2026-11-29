@@ -5,6 +5,7 @@ import Button from "../components/Button";
 import { BackHeader, DemoBanner, ErrorNote, formatPhone } from "../components/ui";
 import { clearPendingOtp, loadPendingOtp, savePendingOtp, type PendingOtp } from "../lib/pendingOtp";
 import { useAuth } from "../state/auth";
+import { t } from "../i18n";
 
 function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(Date.now());
@@ -52,7 +53,7 @@ export default function Otp() {
     } catch (err) {
       const code = err instanceof ApiError ? err.code : "";
       setError({
-        message: err instanceof Error ? err.message : "Could not check the code.",
+        message: err instanceof Error ? err.message : t("otp.couldNotCheck"),
         needsNew: ["otp_locked", "otp_expired", "otp_missing"].includes(code),
       });
       submitted.current = "";
@@ -77,9 +78,9 @@ export default function Otp() {
       setPending(savePendingOtp(issued));
       setCode("");
       submitted.current = "";
-      setNotice(issued.delivery === "demo" ? "A new demo code was created. No SMS was sent." : "A new code was sent by SMS.");
+      setNotice(issued.delivery === "demo" ? t("otp.newDemo") : t("otp.newSms"));
     } catch (err) {
-      setError({ message: err instanceof Error ? err.message : "Could not request a new code.", needsNew: false });
+      setError({ message: err instanceof Error ? err.message : t("otp.couldNotRequest"), needsNew: false });
     } finally {
       setBusy(false);
     }
@@ -94,27 +95,25 @@ export default function Otp() {
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
-      <BackHeader title="Enter the code" to="/signup/phone" />
+      <BackHeader title={t("otp.title")} to="/signup/phone" />
       <p className="mt-4 text-muted">
-        {pending.delivery === "demo" ? "Code for " : "We sent a 6-digit code to "}
-        <strong className="text-charcoal">{formatPhone(pending.phone)}</strong>
+        {t(pending.delivery === "demo" ? "otp.codeFor" : "otp.sentTo", { phone: formatPhone(pending.phone) })}
       </p>
 
       {pending.delivery === "demo" && pending.demoCode && (
         <div className="mt-4">
           <DemoBanner>
-            Your demo code is{" "}
-            <strong className="font-mono text-lg tracking-[0.3em]" data-testid="demo-code">
+            <strong className="block font-mono text-lg tracking-[0.3em]" data-testid="demo-code" dir="ltr">
               {pending.demoCode}
             </strong>
-            . It is also printed in the server log. This account will be marked as a demo account.
+            {t("otp.demoCode", { code: pending.demoCode })}
           </DemoBanner>
         </div>
       )}
 
       <form className="mt-6 flex flex-1 flex-col" onSubmit={onSubmit}>
         <label htmlFor="otp" className="block">
-          <span className="mb-1 block text-sm font-semibold">6-digit code</span>
+          <span className="mb-1 block text-sm font-semibold">{t("otp.label")}</span>
           <input
             id="otp"
             value={code}
@@ -127,7 +126,7 @@ export default function Otp() {
           />
         </label>
         <p className={`mt-2 text-sm ${expired ? "text-danger-ink" : "text-muted"}`}>
-          {expired ? "This code has expired. Request a new one." : `Code expires in ${mmss(expiresIn)}`}
+          {expired ? t("otp.expired") : t("otp.expiresIn", { time: mmss(expiresIn) })}
         </p>
 
         <div className="mt-4 space-y-3">
@@ -137,7 +136,7 @@ export default function Otp() {
 
         <div className="flex-1" />
         <Button type="submit" className="mt-8 w-full" disabled={busy || code.length !== 6 || expired}>
-          {busy ? "Checking…" : "Verify"}
+          {busy ? t("otp.checking") : t("otp.verify")}
         </Button>
         <Button
           variant={error?.needsNew || expired ? "outline" : "ghost"}
@@ -145,7 +144,7 @@ export default function Otp() {
           onClick={() => void resend()}
           disabled={busy || resendIn > 0}
         >
-          {resendIn > 0 ? `Resend code in ${Math.ceil(resendIn / 1000)}s` : "Request a new code"}
+          {resendIn > 0 ? t("otp.resendIn", { s: Math.ceil(resendIn / 1000) }) : t("otp.requestNew")}
         </Button>
       </form>
     </main>

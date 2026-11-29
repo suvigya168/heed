@@ -1,6 +1,7 @@
 import { BellOff, BellRing, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { PUSH_OFF_MESSAGE, enablePush, getPushState, pushReason, type PushState } from "../lib/push";
+import { pushOffMessage, enablePush, getPushState, pushReason, type PushState } from "../lib/push";
+import { t } from "../i18n";
 
 const DISMISS_KEY = "heed.pushBannerDismissed";
 
@@ -21,8 +22,8 @@ export default function NotificationsBanner() {
       <div className="mt-4 flex items-start gap-3 rounded-2xl border border-orange/40 bg-surface p-4">
         <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">Get alerted when a reminder arrives</p>
-          <p className="text-sm text-muted">Works best while Heed is open. With Heed closed it depends on your browser and phone.</p>
+          <p className="font-semibold">{t("push.bannerTitle")}</p>
+          <p className="text-sm text-muted">{t("push.bannerBody")}</p>
           <button
             type="button"
             disabled={busy}
@@ -33,7 +34,7 @@ export default function NotificationsBanner() {
             }}
             className="mt-2 rounded-full bg-charcoal px-4 py-1.5 text-sm font-semibold text-ivory disabled:opacity-60"
           >
-            {busy ? "Turning on…" : "Turn on notifications"}
+            {busy ? t("push.turningOn") : t("push.turnOnNotifications")}
           </button>
         </div>
         <button
@@ -43,7 +44,7 @@ export default function NotificationsBanner() {
             setDismissed(true);
           }}
           className="rounded-full p-1 text-muted hover:bg-peach/40"
-          aria-label="Not now"
+          aria-label={t("common.notNow")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -55,7 +56,7 @@ export default function NotificationsBanner() {
     <div className="mt-4 flex items-start gap-3 rounded-2xl bg-peach/60 p-4" role="status">
       <BellOff className="mt-0.5 h-5 w-5 shrink-0 text-orange-dark" />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">{PUSH_OFF_MESSAGE}</p>
+        <p className="font-semibold">{pushOffMessage()}</p>
         {pushReason(state) && <p className="mt-1 text-sm text-muted">{pushReason(state)}</p>}
       </div>
       <button
@@ -65,7 +66,7 @@ export default function NotificationsBanner() {
           setDismissed(true);
         }}
         className="rounded-full p-1 text-muted hover:bg-peach/40"
-        aria-label="Hide"
+        aria-label={t("common.hide")}
       >
         <X className="h-4 w-4" />
       </button>

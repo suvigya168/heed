@@ -5,6 +5,7 @@ import Player from "./Player";
 import { ErrorNote } from "./ui";
 import { MAX_RECORDING_MS, useRecorder, type Recording } from "../lib/recorder";
 import { mmss } from "../lib/format";
+import { t } from "../i18n";
 
 function Bars({ active }: { active: boolean }) {
   const heights = [10, 18, 28, 16, 34, 22, 40, 26, 14, 30, 20, 36, 12, 24, 18];
@@ -40,14 +41,14 @@ export default function Recorder({ onChange }: { onChange?: (r: Recording | null
     <div className="rounded-3xl border border-line bg-surface p-5">
       {state === "recorded" && recording ? (
         <div>
-          <p className="mb-3 text-sm font-semibold">Preview your message</p>
+          <p className="mb-3 text-sm font-semibold">{t("rec.preview")}</p>
           <Player src={recording.url} durationMs={recording.durationMs} requireFullListen={false} />
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Button variant="outline" onClick={() => void rec.start()} icon={<RotateCcw className="h-5 w-5" />}>
-              Re-record
+              {t("rec.rerecord")}
             </Button>
             <Button variant="ghost" className="text-danger-ink" onClick={rec.discard} icon={<Trash2 className="h-5 w-5" />}>
-              Discard
+              {t("rec.discard")}
             </Button>
           </div>
         </div>
@@ -64,16 +65,16 @@ export default function Recorder({ onChange }: { onChange?: (r: Recording | null
             className={`mt-4 flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg ${
               state === "recording" ? "bg-accent" : "bg-orange"
             } disabled:opacity-60`}
-            aria-label={state === "recording" ? "Stop recording" : "Start recording"}
+            aria-label={state === "recording" ? t("rec.stop") : t("rec.start")}
           >
             {state === "recording" ? <Square className="h-8 w-8" fill="currentColor" /> : <Mic className="h-9 w-9" />}
           </button>
           <p className="mt-3 text-center text-sm text-muted">
             {state === "requesting"
-              ? "Waiting for microphone permission…"
+              ? t("rec.waitingMic")
               : state === "recording"
-                ? "Recording… tap to stop."
-                : "Tap to record your message (1 second to 2 minutes)."}
+                ? t("rec.recording")
+                : t("rec.tap")}
           </p>
         </div>
       )}

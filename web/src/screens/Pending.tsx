@@ -9,6 +9,7 @@ import { BackHeader, ErrorNote } from "../components/ui";
 import { formatWhen } from "../lib/format";
 import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
+import { t } from "../i18n";
 
 type Tab = "me" | "sent";
 
@@ -42,7 +43,7 @@ export default function Pending() {
       setSent(s.reminders.filter((x) => !FINAL_OR_FUTURE.has(x.status)));
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load Pending.");
+      setError(e instanceof Error ? e.message : t("pending.loadError"));
     }
   }, []);
 
@@ -58,7 +59,7 @@ export default function Pending() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof ApiError && e.code === "busy" ? "Finish the reminder that is already open first." : e instanceof Error ? e.message : "Something went wrong.");
+      setError(e instanceof ApiError && e.code === "busy" ? t("err.busy") : e instanceof Error ? e.message : t("common.somethingWrong"));
     } finally {
       setBusyId(null);
       void load();
@@ -77,25 +78,25 @@ export default function Pending() {
       const a = lastAttempt(r);
       if (!a) return;
       await api(`/attempts/${a.id}/heeded`, { method: "POST" });
-      setNotice(`Heeded ✓ ${r.sender.displayName ?? "The sender"} has been told.`);
+      setNotice(t("pending.heededNotice", { name: r.sender.displayName ?? t("common.someone") }));
     });
 
   const ringAgain = (r: Reminder) =>
     run(r.id, async () => {
       await api(`/reminders/${r.id}/retry`, { method: "POST" });
-      setNotice(`Ringing ${r.recipient.displayName ?? "them"} again.`);
+      setNotice(t("pending.ringingAgain", { name: r.recipient.displayName ?? t("common.someone") }));
     });
 
   const list = tab === "me" ? forMe : sent;
 
   return (
     <main className="flex flex-1 flex-col px-6 pt-6">
-      <BackHeader title="Pending" to="/home" />
+      <BackHeader title={t("nav.pending")} to="/home" />
       <div className="mt-4 grid grid-cols-2 gap-2 rounded-full bg-surface p-1" role="tablist">
         {(
           [
-            ["me", `For me${forMe ? ` (${forMe.length})` : ""}`],
-            ["sent", `Sent by me${sent ? ` (${sent.length})` : ""}`],
+            ["me", t("pending.forMe", { n: forMe?.length ?? 0 })],
+            ["sent", t("pending.sentByMe", { n: sent?.length ?? 0 })],
           ] as [Tab, string][]
         ).map(([t, label]) => (
           <button
@@ -110,7 +111,7 @@ export default function Pending() {
           </button>
         ))}
       </div>
-      <p className="mt-3 text-sm text-muted">{tab === "me" ? "Reminders I missed or still need to hear." : "Reminders I sent, not yet Heeded."}</p>
+      <p className="mt-3 text-sm text-muted">{tab === "me" ? t("pending.forMeHint") : t("pending.sentHint")}</p>
 
       <div className="mt-3 space-y-2">
         {error && <ErrorNote>{error}</ErrorNote>}
@@ -125,16 +126,16 @@ export default function Pending() {
         {!list ? (
           error ? (
             <Button variant="outline" onClick={() => void load()}>
-              Try again
+              {t("common.tryAgain")}
             </Button>
           ) : (
-            <SkeletonList label="Loading Pending" />
+            <SkeletonList label={t("pending.loading")} />
           )
         ) : list.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <Check className="h-10 w-10 text-sage-ink" />
-            <h2 className="mt-3 text-lg font-bold">All clear</h2>
-            <p className="mt-1 max-w-xs text-sm text-muted">{tab === "me" ? "Nothing is waiting for you." : "Everything you sent has been Heeded or is still scheduled."}</p>
+            <h2 className="mt-3 text-lg font-bold">{t("pending.allClear")}</h2>
+            <p className="mt-1 max-w-xs text-sm text-muted">{tab === "me" ? t("pending.nothingForMe") : t("pending.nothingSent")}</p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -146,12 +147,12 @@ export default function Pending() {
                   <div className="flex items-start gap-3">
                     <Mic className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
                     <div className="min-w-0 flex-1">
-                      <button type="button" onClick={() => navigate(`/reminders/${r.id}`)} className="block max-w-full truncate text-left font-semibold hover:underline">
+                      <button type="button" onClick={() => navigate(`/reminders/${r.id}`)} className="block max-w-full truncate text-start font-semibold hover:underline">
                         {r.title}
                       </button>
                       <p className="truncate text-xs text-muted">
-                        {tab === "me" ? `From ${r.sender.displayName}` : `To ${r.recipient.displayName}`} · {formatWhen(r.scheduledAt)}
-                        {r.attempts && r.attempts.length > 1 ? ` · ${r.attempts.length} attempts` : ""}
+                        {tab === "me" ? t("pending.from", { name: r.sender.displayName ?? "" }) : t("pending.to", { name: r.recipient.displayName ?? "" })} · {formatWhen(r.scheduledAt)}
+                        {r.attempts && r.attempts.length > 1 ? ` · ${t("pending.attempts", { n: r.attempts.length })}` : ""}
                       </p>
                     </div>
                     <StatusChip status={r.status} />
@@ -160,7 +161,7 @@ export default function Pending() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {tab === "me" && (r.status === "Missed" || r.status === "Interrupted") && (
                       <Button variant="outline" className="min-h-10 px-4 text-sm" disabled={busyId !== null} onClick={() => void listen(r)} icon={<Play className="h-4 w-4" />}>
-                        Listen
+                        {t("common.listen")}
                       </Button>
                     )}
                     {tab === "me" && r.status === "Played" && (
@@ -169,22 +170,22 @@ export default function Pending() {
                           Heeded
                         </Button>
                         <Button variant="outline" className="min-h-10 px-4 text-sm" onClick={() => setPlaying(playing === r.id ? null : r.id)} icon={<Play className="h-4 w-4" />}>
-                          {playing === r.id ? "Hide" : "Listen"}
+                          {playing === r.id ? t("common.hide") : t("common.listen")}
                         </Button>
                       </>
                     )}
                     {tab === "me" && r.status === "Delivered" && (
                       <Button variant="outline" className="min-h-10 px-4 text-sm" onClick={() => navigate("/incoming")}>
-                        Open
+                        {t("common.open")}
                       </Button>
                     )}
                     {tab === "sent" &&
                       (RETRYABLE.has(r.status) && !open ? (
                         <Button variant="outline" className="min-h-10 px-4 text-sm" disabled={busyId !== null} onClick={() => void ringAgain(r)} icon={<BellRing className="h-4 w-4" />}>
-                          Ring again
+                          {t("pending.ringAgain")}
                         </Button>
                       ) : (
-                        <span className="text-xs text-muted">{a?.answeredAt ? "Listening now…" : a?.shownAt ? "Ringing now…" : "Waiting for them to open Heed…"}</span>
+                        <span className="text-xs text-muted">{a?.answeredAt ? t("pending.listeningNow") : a?.shownAt ? t("pending.ringingNow") : t("pending.waiting")}</span>
                       ))}
                   </div>
 

@@ -9,6 +9,7 @@ import { BackHeader, ErrorNote, Spinner } from "../components/ui";
 import { formatWhen, formatWhenPrecise, mmss } from "../lib/format";
 import { buildTimeline, canRingAgain, type TimelineEvent } from "../lib/history";
 import { useLive } from "../state/live";
+import { t } from "../i18n";
 
 type Tab = "timeline" | "attempts" | "details";
 
@@ -26,21 +27,21 @@ function time(ms: number | null): string {
 }
 
 function AttemptRow({ a }: { a: Attempt }) {
-  const by = a.initiatedBy === "scheduler" ? "Scheduled ring" : a.initiatedBy === "sender" ? "Ring again" : "Opened from Pending";
+  const by = a.initiatedBy === "scheduler" ? t("detail.byScheduler") : a.initiatedBy === "sender" ? t("pending.ringAgain") : t("detail.byRecipient");
   const rows: [string, string][] = [
-    ["Rang", time(a.notifiedAt)],
-    ["Shown (Delivered)", time(a.shownAt)],
-    ["Accepted", time(a.answeredAt)],
-    ["Played to the end", time(a.playbackCompletedAt)],
-    ["Ended", time(a.closedAt)],
+    [t("detail.rang"), time(a.notifiedAt)],
+    [t("detail.shown"), time(a.shownAt)],
+    [t("detail.accepted"), time(a.answeredAt)],
+    [t("detail.playedToEnd"), time(a.playbackCompletedAt)],
+    [t("detail.ended"), time(a.closedAt)],
   ];
   return (
     <li className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between">
         <p className="font-semibold">
-          Attempt {a.attemptNo} <span className="font-normal text-muted">· {by}</span>
+          {t("detail.attemptN", { n: a.attemptNo })} <span className="font-normal text-muted">· {by}</span>
         </p>
-        <span className="text-sm font-semibold">{a.outcome ?? (a.closedAt === null ? "In progress" : "—")}</span>
+        <span className="text-sm font-semibold">{a.outcome ?? (a.closedAt === null ? t("detail.inProgress") : "—")}</span>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
         {rows.map(([k, v]) => (
@@ -49,8 +50,8 @@ function AttemptRow({ a }: { a: Attempt }) {
             <dd>{v}</dd>
           </div>
         ))}
-        <dt className="text-muted">Push</dt>
-        <dd>{a.initiatedBy === "recipient" ? "Not sent (opened by the recipient)" : a.pushStatus}</dd>
+        <dt className="text-muted">{t("detail.push")}</dt>
+        <dd>{a.initiatedBy === "recipient" ? t("detail.pushNotSent") : a.pushStatus}</dd>
       </dl>
       {a.pushDetail && a.initiatedBy !== "recipient" && <p className="mt-2 text-xs text-muted">{a.pushDetail}</p>}
     </li>
@@ -93,10 +94,10 @@ export default function ReminderDetail() {
     setActionError(null);
     try {
       await api(`/reminders/${r.id}/retry`, { method: "POST" });
-      setNotice(`Ringing ${r.recipient.displayName ?? "them"} again.`);
+      setNotice(t("pending.ringingAgain", { name: r.recipient.displayName ?? t("common.someone") }));
       await load();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : "Could not ring again.");
+      setActionError(e instanceof Error ? e.message : t("detail.ringError"));
     } finally {
       setBusy(false);
     }
@@ -105,32 +106,32 @@ export default function ReminderDetail() {
   if (error && !r) {
     return (
       <main className="flex flex-1 flex-col px-6 pt-6">
-        <BackHeader title="Reminder Detail" />
+        <BackHeader title={t("detail.title")} />
         <div className="mt-10 text-center">
-          <h1 className="text-xl font-bold">{error.notFound ? "Reminder not found" : "Could not load this reminder"}</h1>
+          <h1 className="text-xl font-bold">{error.notFound ? t("detail.notFound") : t("detail.loadError")}</h1>
           <p className="mt-2 text-sm text-muted">
-            {error.notFound ? "It may have been deleted, or it isn't a reminder you sent or received." : error.message}
+            {error.notFound ? t("detail.notFoundBody") : error.message}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             {!error.notFound && (
               <Button variant="outline" onClick={() => void load()}>
-                Try again
+                {t("common.tryAgain")}
               </Button>
             )}
-            <Button onClick={() => navigate("/history")}>Open History</Button>
+            <Button onClick={() => navigate("/history")}>{t("detail.openHistory")}</Button>
           </div>
         </div>
       </main>
     );
   }
-  if (!r) return <Spinner label="Loading reminder" />;
+  if (!r) return <Spinner label={t("detail.loading")} />;
 
   const timeline = buildTimeline(r);
-  const who = r.role === "sent" ? `${r.sender.displayName ?? "You"} → ${r.recipient.displayName ?? "contact"}` : `${r.sender.displayName ?? "Someone"} → you`;
+  const who = r.role === "sent" ? `${r.sender.displayName ?? t("common.you")} → ${r.recipient.displayName ?? t("common.someone")}` : t("detail.toYou", { name: r.sender.displayName ?? t("common.someone") });
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
-      <BackHeader title="Reminder Detail" />
+      <BackHeader title={t("detail.title")} />
       <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-start gap-3">
           <Mic className="mt-0.5 h-5 w-5 text-orange" />
@@ -142,18 +143,18 @@ export default function ReminderDetail() {
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button variant="outline" className="min-h-10 px-4 text-sm" onClick={() => setPlaying((v) => !v)}>
-            {playing ? "Hide player" : `Play (${mmss(r.durationMs)})`}
+            {playing ? t("detail.hidePlayer") : t("detail.play", { length: mmss(r.durationMs) })}
           </Button>
           {canRingAgain(r) && (
             <Button variant="outline" className="min-h-10 px-4 text-sm" disabled={busy} onClick={() => void ringAgain()} icon={<BellRing className="h-4 w-4" />}>
-              Ring again
+              {t("pending.ringAgain")}
             </Button>
           )}
         </div>
         {playing && (
           <div className="mt-3">
             <Player src={audioUrl(r.id)} durationMs={r.durationMs} requireFullListen={false} autoPlay />
-            <p className="mt-2 text-xs text-muted">Playing from history does not change the status.</p>
+            <p className="mt-2 text-xs text-muted">{t("detail.playNote")}</p>
           </div>
         )}
         {notice && (
@@ -193,7 +194,7 @@ export default function ReminderDetail() {
                 <p className="font-semibold">{e.label}</p>
                 <p className="text-sm text-muted">
                   {formatWhenPrecise(e.at)}
-                  {e.kind === "Scheduled" ? ` · for ${formatWhen(r.scheduledAt)}` : ""}
+                  {e.kind === "Scheduled" ? ` · ${t("detail.forWhen", { when: formatWhen(r.scheduledAt) })}` : ""}
                   {e.note ? ` · ${e.note}` : ""}
                 </p>
               </div>
@@ -204,26 +205,26 @@ export default function ReminderDetail() {
 
       {tab === "attempts" && (
         <>
-          <p className="mt-4 text-sm text-muted">Total attempts: {r.attempts?.length ?? 0}</p>
+          <p className="mt-4 text-sm text-muted">{t("detail.totalAttempts", { n: r.attempts?.length ?? 0 })}</p>
           <ul className="mt-2 space-y-2">{(r.attempts ?? []).map((a) => <AttemptRow key={a.id} a={a} />)}</ul>
         </>
       )}
 
       {tab === "details" && (
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
-          <dt className="text-muted">From</dt>
+          <dt className="text-muted">{t("detail.from")}</dt>
           <dd>{r.sender.displayName}</dd>
-          <dt className="text-muted">To</dt>
+          <dt className="text-muted">{t("new.to")}</dt>
           <dd>{r.recipient.displayName}</dd>
-          <dt className="text-muted">Title</dt>
+          <dt className="text-muted">{t("new.title")}</dt>
           <dd>{r.title}</dd>
-          <dt className="text-muted">Scheduled for</dt>
+          <dt className="text-muted">{t("detail.scheduledFor")}</dt>
           <dd>{formatWhen(r.scheduledAt)}</dd>
-          <dt className="text-muted">Message length</dt>
+          <dt className="text-muted">{t("detail.length")}</dt>
           <dd>{mmss(r.durationMs)}</dd>
-          <dt className="text-muted">Created</dt>
+          <dt className="text-muted">{t("detail.created")}</dt>
           <dd>{formatWhen(r.createdAt)}</dd>
-          <dt className="text-muted">Status</dt>
+          <dt className="text-muted">{t("detail.status")}</dt>
           <dd>
             <StatusChip status={r.status} />
           </dd>

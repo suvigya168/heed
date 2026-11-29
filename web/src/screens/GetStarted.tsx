@@ -2,17 +2,22 @@ import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import Logo from "../components/Logo";
+import { LanguageSelect } from "../components/LanguagePicker";
+import { t } from "../i18n";
 
 export default function GetStarted() {
   const navigate = useNavigate();
   return (
     <main className="flex flex-1 flex-col px-7 pb-8 pt-14">
-      <Logo size="lg" />
+      <div className="flex items-start justify-between gap-3">
+        <Logo size="lg" />
+        <LanguageSelect />
+      </div>
       <h1 className="mt-10 text-4xl font-extrabold leading-tight">
-        Important things deserve to be <span className="text-orange">heard.</span>
+        {t("start.headline")} <span className="text-orange">{t("start.heard")}</span>
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-muted">
-        A voice-first reminder app to send, receive and actually heed the things that matter.
+        {t("start.body")}
       </p>
 
       <div className="flex flex-1 items-center justify-center py-8" aria-hidden="true">
@@ -31,9 +36,9 @@ export default function GetStarted() {
       <Button
         className="w-full"
         onClick={() => navigate("/setup/permissions")}
-        icon={<ArrowRight className="order-last h-5 w-5" />}
+        icon={<ArrowRight className="order-last h-5 w-5 rtl:rotate-180" />}
       >
-        Get Started
+        {t("start.cta")}
       </Button>
     </main>
   );

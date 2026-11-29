@@ -4,8 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
 import { installAudioUnlock } from "./lib/audio";
+import { initLanguage } from "./i18n";
 
 installAudioUnlock();
+initLanguage();
 
 // Installable app + app-shell cache. Push uses the same worker. Failure here is harmless.
 if ("serviceWorker" in navigator && window.isSecureContext) {

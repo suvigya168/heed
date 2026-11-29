@@ -102,6 +102,9 @@ const MIGRATIONS: string[] = [
   /* 5: appearance preference (system / light / dark), stored on the account */ `
   ALTER TABLE users ADD COLUMN theme TEXT;
   `,
+  /* 6: interface language, stored on the account */ `
+  ALTER TABLE users ADD COLUMN language TEXT;
+  `,
 ];
 
 export function openDb(file: string): DB {

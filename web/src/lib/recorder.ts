@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t, type Key } from "../i18n";
 
 export const MIN_RECORDING_MS = 1_000;
 export const MAX_RECORDING_MS = 120_000;
@@ -47,18 +48,16 @@ export interface Recording {
 
 export type RecorderState = "idle" | "requesting" | "recording" | "recorded";
 
-const MESSAGES: Record<RecorderErrorKind, string> = {
-  unsupported:
-    "This browser cannot record audio here. Use Chrome, and open Heed over HTTPS or on localhost. The rest of Heed still works.",
-  denied:
-    "Microphone access is blocked. Tap the lock icon in the address bar, allow Microphone, then try again. The rest of Heed still works.",
-  no_device: "No microphone was found. Connect one and try again.",
-  too_short: "That was too short. Record for at least 1 second.",
-  failed: "Recording failed. Please try again.",
+const MESSAGES: Record<RecorderErrorKind, Key> = {
+  unsupported: "rec.unsupported",
+  denied: "rec.denied",
+  no_device: "rec.noDevice",
+  too_short: "rec.tooShort",
+  failed: "rec.failed",
 };
 
 function err(kind: RecorderErrorKind): RecorderError {
-  return { kind, message: MESSAGES[kind] };
+  return { kind, message: t(MESSAGES[kind]) };
 }
 
 /**

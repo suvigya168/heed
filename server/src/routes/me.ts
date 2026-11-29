@@ -3,7 +3,7 @@ import { z } from "zod";
 import { SESSION_COOKIE, requireAuth } from "../auth/session.js";
 import type { AppContext } from "../context.js";
 import { HttpError, parseBody, route } from "../lib/http.js";
-import { THEMES, getUser, ringtoneSchema, setDisplayName, setRingtone, setTheme, toSelfView } from "../repos/users.js";
+import { LANGUAGES, THEMES, getUser, setLanguage, ringtoneSchema, setDisplayName, setRingtone, setTheme, toSelfView } from "../repos/users.js";
 import { deleteAccount } from "../services/accounts.js";
 
 const profileBody = z
@@ -17,6 +17,7 @@ const profileBody = z
       .optional(),
     ringtone: ringtoneSchema.optional(),
     theme: z.enum(THEMES).optional(),
+    language: z.enum(LANGUAGES).optional(),
   })
   .strict();
 
@@ -36,13 +37,14 @@ export function meRoutes(ctx: AppContext): Router {
     "/",
     route((req, res) => {
       const body = parseBody(profileBody, req.body);
-      if (body.displayName === undefined && body.ringtone === undefined && body.theme === undefined) {
+      if (body.displayName === undefined && body.ringtone === undefined && body.theme === undefined && body.language === undefined) {
         throw new HttpError(400, "invalid_input", "Nothing to update.");
       }
       const me = req.user!;
       if (body.displayName !== undefined) setDisplayName(ctx.db, me.id, body.displayName);
       if (body.ringtone !== undefined) setRingtone(ctx.db, me.id, body.ringtone);
       if (body.theme !== undefined) setTheme(ctx.db, me.id, body.theme);
+      if (body.language !== undefined) setLanguage(ctx.db, me.id, body.language);
       const user = getUser(ctx.db, me.id)!;
       res.json({ user: toSelfView(user), needsProfile: !user.displayName });
     }),

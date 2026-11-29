@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { api, type Contact, type LookupResult } from "../api/client";
 import Button from "../components/Button";
 import { BackHeader, ErrorNote, TextField, formatPhone } from "../components/ui";
+import { t } from "../i18n";
 
 /** Manual entry plus exact-number lookup (no partial search). */
 export default function AddContact() {
@@ -24,7 +25,7 @@ export default function AddContact() {
       setResult(r);
       if (r.user?.displayName && !name.trim()) setName(r.user.displayName);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not look up that number.");
+      setError(err instanceof Error ? err.message : t("add.lookupError"));
     } finally {
       setBusy(null);
     }
@@ -41,20 +42,20 @@ export default function AddContact() {
       });
       navigate("/contacts", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the contact.");
+      setError(err instanceof Error ? err.message : t("add.saveError"));
       setBusy(null);
     }
   }
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
-      <BackHeader title="Add by number" to="/contacts" />
-      <p className="mt-4 text-muted">Enter the full mobile number. Heed checks only this exact number.</p>
+      <BackHeader title={t("contacts.addByNumber")} to="/contacts" />
+      <p className="mt-4 text-muted">{t("add.intro")}</p>
 
       <form className="mt-5 flex items-end gap-2" onSubmit={lookup}>
         <TextField
           id="lookup-phone"
-          label="Mobile number"
+          label={t("common.mobileNumber")}
           value={phone}
           onChange={(v) => {
             setPhone(v.slice(0, 20));
@@ -66,7 +67,7 @@ export default function AddContact() {
           className="flex-1"
         />
         <Button type="submit" disabled={busy !== null || phone.replace(/\D/g, "").length < 6} icon={<Search className="h-5 w-5" />} className="px-4">
-          {busy === "lookup" ? "…" : "Check"}
+          {busy === "lookup" ? "…" : t("add.check")}
         </Button>
       </form>
 
@@ -75,7 +76,7 @@ export default function AddContact() {
       {result && (
         <section className="mt-2 flex flex-1 flex-col">
           {result.self ? (
-            <ErrorNote>That is your own number.</ErrorNote>
+            <ErrorNote>{t("err.own_number")}</ErrorNote>
           ) : (
             <>
               <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
@@ -84,15 +85,15 @@ export default function AddContact() {
                   <p className="font-semibold">{formatPhone(result.phone)}</p>
                   <p className="text-sm text-muted">
                     {result.onHeed
-                      ? `On Heed${result.user?.displayName ? ` as ${result.user.displayName}` : ""}`
-                      : "Not on Heed yet. You can save them and send an invite."}
+                      ? result.user?.displayName ? t("contacts.onHeedAs", { name: result.user.displayName }) : t("contacts.onHeedShort")
+                      : t("add.notOnHeed")}
                   </p>
                 </div>
               </div>
-              <TextField id="contact-name" label="Save as" value={name} onChange={setName} maxLength={60} placeholder="Name" className="mt-5" />
+              <TextField id="contact-name" label={t("add.saveAs")} value={name} onChange={setName} maxLength={60} placeholder={t("common.name")} className="mt-5" />
               <div className="flex-1" />
               <Button className="mt-8 w-full" onClick={() => void save()} disabled={busy !== null || !name.trim()}>
-                {busy === "save" ? "Saving…" : "Save contact"}
+                {busy === "save" ? t("common.saving") : t("add.save")}
               </Button>
             </>
           )}

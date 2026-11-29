@@ -10,11 +10,12 @@ import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
 import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
+import { t } from "../i18n";
 
 function greeting(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return t("home.morning");
+  if (hour < 17) return t("home.afternoon");
+  return t("home.evening");
 }
 
 export default function Home() {
@@ -65,10 +66,10 @@ export default function Home() {
       <header className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => navigate("/contacts")} className="rounded-full p-2 hover:bg-peach/40" aria-label="Contacts">
+          <button type="button" onClick={() => navigate("/contacts")} className="rounded-full p-2 hover:bg-peach/40" aria-label={t("home.contacts")}>
             <Users className="h-6 w-6" />
           </button>
-          <button type="button" onClick={() => navigate("/settings")} className="rounded-full p-2 hover:bg-peach/40" aria-label="Settings">
+          <button type="button" onClick={() => navigate("/settings")} className="rounded-full p-2 hover:bg-peach/40" aria-label={t("home.settings")}>
             <SettingsIcon className="h-6 w-6" />
           </button>
         </div>
@@ -77,13 +78,13 @@ export default function Home() {
       <button
         type="button"
         onClick={() => navigate("/settings")}
-        className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left"
-        aria-label="Open your profile settings"
+        className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start"
+        aria-label={t("home.openProfile")}
       >
         <Avatar name={user.displayName} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{user.displayName}</span>
-          {user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-muted">Verified</span>}
+          {user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-muted">{t("common.verified")}</span>}
         </span>
       </button>
 
@@ -94,29 +95,29 @@ export default function Home() {
       </h1>
 
       <Button className="mt-5 w-full" onClick={() => navigate("/new?listen=1")} icon={<Mic className="h-5 w-5" />}>
-        New Reminder
+        {t("home.newReminder")}
       </Button>
 
       <NotificationsBanner />
 
       <section className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-bold">Upcoming{upcoming ? ` (${shownUpcoming.length})` : ""}</h2>
+          <h2 className="font-bold">{t("home.upcoming")}{upcoming ? ` (${shownUpcoming.length})` : ""}</h2>
           <button type="button" onClick={() => navigate("/history")} className="rounded-full px-2 py-1 text-sm font-semibold text-orange-dark hover:bg-peach/40">
-            See all
+            {t("home.seeAll")}
           </button>
         </div>
         {upcomingError && !upcoming ? (
           <p className="text-sm text-muted">
             Could not load upcoming reminders.{" "}
             <button type="button" onClick={loadUpcoming} className="font-semibold text-orange-dark underline">
-              Try again
+              {t("common.tryAgain")}
             </button>
           </p>
         ) : !upcoming ? (
-          <SkeletonList rows={2} label="Loading" />
+          <SkeletonList rows={2} label={t("common.loading")} />
         ) : shownUpcoming.length === 0 ? (
-          <p className="text-sm text-muted">Nothing scheduled. Tap New Reminder and say who and when.</p>
+          <p className="text-sm text-muted">{t("home.nothingScheduled")}</p>
         ) : (
           <ul className="space-y-2">
             {shownUpcoming.slice(0, 3).map((r) => (
@@ -139,10 +140,10 @@ export default function Home() {
 
       <section className="mt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-bold">Contacts on Heed{contacts ? ` (${onHeed.length})` : ""}</h2>
+          <h2 className="font-bold">{t("home.contactsOnHeed")}{contacts ? ` (${onHeed.length})` : ""}</h2>
           {contacts && contacts.length > 0 && (
             <button type="button" onClick={() => navigate("/contacts")} className="rounded-full px-2 py-1 text-sm font-semibold text-orange-dark hover:bg-peach/40">
-              See all
+              {t("home.seeAll")}
             </button>
           )}
         </div>
@@ -150,21 +151,21 @@ export default function Home() {
           <p className="text-sm text-muted">
             Could not load contacts.{" "}
             <button type="button" onClick={loadContacts} className="font-semibold text-orange-dark underline">
-              Try again
+              {t("common.tryAgain")}
             </button>
           </p>
         ) : !contacts ? (
-          <SkeletonList rows={2} label="Loading" />
+          <SkeletonList rows={2} label={t("common.loading")} />
         ) : onHeed.length === 0 ? (
           <button
             type="button"
             onClick={() => navigate("/contacts")}
-            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-orange bg-surface p-4 text-left"
+            className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-orange bg-surface p-4 text-start"
           >
             <UserPlus className="h-6 w-6 text-orange" />
             <span>
-              <span className="block font-semibold">Find people on Heed</span>
-              <span className="block text-sm text-muted">Add the people you want to remind.</span>
+              <span className="block font-semibold">{t("home.findPeople")}</span>
+              <span className="block text-sm text-muted">{t("home.findPeopleDesc")}</span>
             </span>
           </button>
         ) : (
@@ -174,11 +175,11 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => navigate(`/history/contact/${c.user!.id}`)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start"
                 >
                   <Avatar name={c.name} size={36} />
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
-                  <span className="text-xs font-semibold text-orange-dark">History</span>
+                  <span className="text-xs font-semibold text-orange-dark">{t("home.history")}</span>
                 </button>
               </li>
             ))}

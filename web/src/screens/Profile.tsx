@@ -5,6 +5,7 @@ import { api, type SelfUser } from "../api/client";
 import Button from "../components/Button";
 import { Avatar, DemoBadge, ErrorNote, TextField, formatPhone } from "../components/ui";
 import { useAuth } from "../state/auth";
+import { t } from "../i18n";
 
 export default function Profile() {
   const auth = useAuth();
@@ -25,7 +26,7 @@ export default function Profile() {
       auth.setSignedIn(res.user, false);
       navigate("/home", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save your name.");
+      setError(err instanceof Error ? err.message : t("profile.couldNotSave"));
     } finally {
       setBusy(false);
     }
@@ -33,13 +34,13 @@ export default function Profile() {
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-10">
-      <h1 className="text-2xl font-bold">Set up your profile</h1>
-      <p className="mt-2 text-muted">People you remind will see this name.</p>
+      <h1 className="text-2xl font-bold">{t("profile.title")}</h1>
+      <p className="mt-2 text-muted">{t("profile.intro")}</p>
 
       <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
         <Avatar name={trimmed || null} size={52} />
         <div className="min-w-0">
-          <p className="truncate font-semibold">{trimmed || "Your name"}</p>
+          <p className="truncate font-semibold">{trimmed || t("profile.yourName")}</p>
           <p className="text-sm text-muted">{formatPhone(user.phone)}</p>
           {user.authMode === "demo" && (
             <div className="mt-1">
@@ -50,7 +51,7 @@ export default function Profile() {
       </div>
 
       <form className="mt-6 flex flex-1 flex-col" onSubmit={submit}>
-        <TextField id="name" label="Name" value={name} onChange={setName} maxLength={50} autoComplete="name" autoFocus />
+        <TextField id="name" label={t("common.name")} value={name} onChange={setName} maxLength={50} autoComplete="name" autoFocus />
         {error && (
           <div className="mt-3">
             <ErrorNote>{error}</ErrorNote>
@@ -61,9 +62,9 @@ export default function Profile() {
           type="submit"
           className="mt-8 w-full"
           disabled={busy || !trimmed}
-          icon={<ArrowRight className="order-last h-5 w-5" />}
+          icon={<ArrowRight className="order-last h-5 w-5 rtl:rotate-180" />}
         >
-          {busy ? "Saving…" : "Continue"}
+          {busy ? t("common.saving") : t("common.continue")}
         </Button>
       </form>
     </main>

@@ -2,15 +2,15 @@ import { BellRing, FlaskConical, LogOut, Trash2 } from "lucide-react";
 import { PRESETS } from "../lib/ringtone";
 import NotificationSettings from "../components/NotificationSettings";
 import AppearanceSettings from "../components/AppearanceSettings";
+import { LanguageSettings } from "../components/LanguagePicker";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type SelfUser } from "../api/client";
 import Button from "../components/Button";
 import { Avatar, BackHeader, DemoBadge, ErrorNote, TextField, formatPhone } from "../components/ui";
 import { useAuth } from "../state/auth";
+import { t } from "../i18n";
 
-const DELETE_TEXT =
-  "This permanently deletes your profile, photo, sessions, contacts, push subscriptions, and every reminder you sent or received, including their audio files. People you sent reminders to will lose them too. This cannot be undone.";
 
 export default function Settings() {
   const auth = useAuth();
@@ -35,7 +35,7 @@ export default function Settings() {
       setName(res.user.displayName ?? "");
       setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save.");
+      setError(err instanceof Error ? err.message : t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -49,32 +49,32 @@ export default function Settings() {
       else await auth.deleteAccount();
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
       setWorking(null);
     }
   }
 
   return (
     <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
-      <BackHeader title="Settings" to="/home" />
+      <BackHeader title={t("home.settings")} to="/home" />
 
       <section className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
         <Avatar name={user.displayName} size={52} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{user.displayName}</p>
           <p className="text-sm text-muted">{formatPhone(user.phone)}</p>
-          <div className="mt-1">{user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-sage-ink">Verified by SMS</span>}</div>
+          <div className="mt-1">{user.authMode === "demo" ? <DemoBadge /> : <span className="text-sm text-sage-ink">{t("settings.verifiedSms")}</span>}</div>
         </div>
       </section>
       {user.authMode === "demo" && (
-        <p className="mt-2 text-sm text-muted">Signed in with a demo code. No SMS was sent to this number.</p>
+        <p className="mt-2 text-sm text-muted">{t("settings.demoNote")}</p>
       )}
 
       <form className="mt-6" onSubmit={saveName}>
-        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Edit profile</h2>
+        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{t("settings.editProfile")}</h2>
         <TextField
           id="settings-name"
-          label="Name"
+          label={t("common.name")}
           value={name}
           onChange={(v) => {
             setName(v);
@@ -85,9 +85,9 @@ export default function Settings() {
         />
         <div className="mt-3 flex items-center gap-3">
           <Button type="submit" variant="outline" disabled={saving || !trimmed || trimmed === user.displayName}>
-            {saving ? "Saving…" : "Save name"}
+            {saving ? t("common.saving") : t("settings.saveName")}
           </Button>
-          {saved && <span className="text-sm text-sage-ink">Saved</span>}
+          {saved && <span className="text-sm text-sage-ink">{t("common.saved")}</span>}
         </div>
       </form>
 
@@ -97,48 +97,50 @@ export default function Settings() {
         </div>
       )}
 
-      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">Appearance</h2>
+      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">{t("settings.appearance")}</h2>
       <AppearanceSettings />
 
-      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">Alerts</h2>
+      <LanguageSettings />
+
+      <h2 className="mt-8 mb-0 text-sm font-bold uppercase tracking-wide text-muted">{t("settings.alerts")}</h2>
       <NotificationSettings />
 
       <button
         type="button"
         onClick={() => navigate("/settings/ringtone")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-start"
       >
         <BellRing className="h-5 w-5 text-orange" />
         <span className="flex-1">
-          <span className="block font-semibold">Ringtone</span>
+          <span className="block font-semibold">{t("settings.ringtone")}</span>
           <span className="block text-sm text-muted">
-            {PRESETS.find((p) => p.id === (user.ringtone?.preset ?? "chime"))?.label ?? "Chime"} · follows you to every device
+            {t("settings.ringtoneDesc", { preset: t(`ring.${PRESETS.find((p) => p.id === (user.ringtone?.preset ?? "chime"))?.id ?? "chime"}`) })}
           </span>
         </span>
       </button>
 
-      <h2 className="mt-8 text-sm font-bold uppercase tracking-wide text-muted">Testing tools</h2>
-      <p className="mt-1 text-xs text-muted">For checking recording and delivery by hand. They use the real server and change nothing on their own.</p>
+      <h2 className="mt-8 text-sm font-bold uppercase tracking-wide text-muted">{t("settings.testing")}</h2>
+      <p className="mt-1 text-xs text-muted">{t("settings.testingDesc")}</p>
       <button
         type="button"
         onClick={() => navigate("/lab/audio")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-start"
       >
         <FlaskConical className="h-5 w-5 text-muted" />
         <span>
-          <span className="block font-semibold">Audio test page</span>
-          <span className="block text-sm text-muted">Record and play back without changing any reminder.</span>
+          <span className="block font-semibold">{t("settings.audioLab")}</span>
+          <span className="block text-sm text-muted">{t("settings.audioLabDesc")}</span>
         </span>
       </button>
       <button
         type="button"
         onClick={() => navigate("/lab/delivery")}
-        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-left"
+        className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 text-start"
       >
         <FlaskConical className="h-5 w-5 text-muted" />
         <span>
-          <span className="block font-semibold">Delivery test page</span>
-          <span className="block text-sm text-muted">Live events, incoming queue and raw attempt actions.</span>
+          <span className="block font-semibold">{t("settings.deliveryLab")}</span>
+          <span className="block text-sm text-muted">{t("settings.deliveryLabDesc")}</span>
         </span>
       </button>
 
@@ -152,7 +154,7 @@ export default function Settings() {
           disabled={working !== null}
           icon={<LogOut className="h-5 w-5" />}
         >
-          {working === "logout" ? "Logging out…" : "Log out"}
+          {working === "logout" ? t("settings.loggingOut") : t("settings.logout")}
         </Button>
         <Button
           variant="ghost"
@@ -161,7 +163,7 @@ export default function Settings() {
           disabled={working !== null}
           icon={<Trash2 className="h-5 w-5" />}
         >
-          Delete account
+          {t("settings.delete")}
         </Button>
       </section>
 
@@ -174,19 +176,19 @@ export default function Settings() {
         >
           <div className="w-full max-w-md rounded-3xl bg-ivory p-6 shadow-xl">
             <h2 id="del-title" className="text-xl font-bold">
-              Delete your account?
+              {t("settings.deleteTitle")}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed">{DELETE_TEXT}</p>
+            <p className="mt-3 text-sm leading-relaxed">{t("settings.deleteBody")}</p>
             <div className="mt-6 flex flex-col gap-3">
               <Button
                 className="w-full bg-danger text-on-danger hover:opacity-90"
                 onClick={() => void run("delete")}
                 disabled={working !== null}
               >
-                {working === "delete" ? "Deleting…" : "Delete permanently"}
+                {working === "delete" ? t("settings.deleting") : t("settings.deleteConfirm")}
               </Button>
               <Button variant="outline" className="w-full" onClick={() => setConfirming(false)} disabled={working !== null}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </div>
           </div>

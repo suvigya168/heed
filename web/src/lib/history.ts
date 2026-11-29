@@ -1,4 +1,5 @@
 import type { Attempt, Reminder, ReminderStatus } from "../api/client";
+import { t, type Key } from "../i18n";
 
 export type HistoryTab = "all" | "sent" | "received";
 
@@ -21,11 +22,11 @@ export interface TimelineEvent {
   attemptNo?: number;
 }
 
-const PUSH_LABEL: Record<Attempt["pushStatus"], string> = {
-  sent: "push sent",
-  failed: "push failed",
-  none: "no push (notifications off)",
-  unsupported: "push unavailable",
+const PUSH_LABEL: Record<Attempt["pushStatus"], Key> = {
+  sent: "detail.pushSent",
+  failed: "detail.pushFailed",
+  none: "detail.pushNone",
+  unsupported: "detail.pushUnsupported",
 };
 
 /**
@@ -34,35 +35,35 @@ const PUSH_LABEL: Record<Attempt["pushStatus"], string> = {
  * timestamps, and heededAt. Nothing is inferred that the server did not record.
  */
 export function buildTimeline(r: Reminder): TimelineEvent[] {
-  const ev: TimelineEvent[] = [{ kind: "Scheduled", label: "Scheduled", at: r.createdAt }];
+  const ev: TimelineEvent[] = [{ kind: "Scheduled", label: t("status.Scheduled"), at: r.createdAt }];
   for (const a of r.attempts ?? []) {
-    const tag = `Attempt ${a.attemptNo}`;
+    const tag = t("detail.attemptN", { n: a.attemptNo });
     if (a.notifiedAt !== null && a.initiatedBy !== "recipient") {
       ev.push({
         kind: a.attemptNo === 1 ? "Rang" : "RangAgain",
-        label: a.attemptNo === 1 ? "Rang" : "Rang again",
+        label: a.attemptNo === 1 ? t("detail.rang") : t("detail.rangAgain"),
         at: a.notifiedAt,
-        note: `${tag} · ${PUSH_LABEL[a.pushStatus]}`,
+        note: `${tag} · ${t(PUSH_LABEL[a.pushStatus])}`,
         attemptNo: a.attemptNo,
       });
     }
     if (a.initiatedBy === "recipient" && a.shownAt !== null) {
-      ev.push({ kind: "ListenedAgain", label: "Opened from Pending", at: a.shownAt, note: tag, attemptNo: a.attemptNo });
+      ev.push({ kind: "ListenedAgain", label: t("detail.openedFromPending"), at: a.shownAt, note: tag, attemptNo: a.attemptNo });
     } else if (a.shownAt !== null) {
-      ev.push({ kind: "Delivered", label: "Delivered", at: a.shownAt, note: tag, attemptNo: a.attemptNo });
+      ev.push({ kind: "Delivered", label: t("status.Delivered"), at: a.shownAt, note: tag, attemptNo: a.attemptNo });
     }
     if (a.answeredAt !== null && a.initiatedBy !== "recipient") {
-      ev.push({ kind: "Accepted", label: "Accepted", at: a.answeredAt, note: tag, attemptNo: a.attemptNo });
+      ev.push({ kind: "Accepted", label: t("detail.accepted"), at: a.answeredAt, note: tag, attemptNo: a.attemptNo });
     }
     if (a.playbackCompletedAt !== null) {
-      ev.push({ kind: "Played", label: "Played to the end", at: a.playbackCompletedAt, note: tag, attemptNo: a.attemptNo });
+      ev.push({ kind: "Played", label: t("detail.playedToEnd"), at: a.playbackCompletedAt, note: tag, attemptNo: a.attemptNo });
     }
     if (a.closedAt !== null && (a.outcome === "Missed" || a.outcome === "Interrupted" || a.outcome === "Ignored")) {
-      const label = a.outcome === "Ignored" ? "Ignored (Not now)" : a.outcome;
+      const label = a.outcome === "Ignored" ? t("detail.ignoredNotNow") : t(`status.${a.outcome}` as Key);
       ev.push({ kind: a.outcome, label, at: a.closedAt, note: tag, attemptNo: a.attemptNo });
     }
   }
-  if (r.heededAt !== null) ev.push({ kind: "Heeded", label: "Heeded", at: r.heededAt });
+  if (r.heededAt !== null) ev.push({ kind: "Heeded", label: t("status.Heeded"), at: r.heededAt });
   // Stable chronological order; same-time events keep the order above.
   return ev.map((e, i) => ({ e, i })).sort((x, y) => x.e.at - y.e.at || x.i - y.i).map((x) => x.e);
 }

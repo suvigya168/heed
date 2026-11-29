@@ -7,6 +7,7 @@ import Button from "./Button";
 import ReminderCard from "./ReminderCard";
 import { SkeletonList } from "./Skeleton";
 import { ErrorNote } from "./ui";
+import { t } from "../i18n";
 
 /** All / Sent / Received list, newest first, live-updated. `withUserId` limits it to one contact. */
 export default function HistoryList({ withUserId, emptyAction }: { withUserId?: string; emptyAction?: () => void }) {
@@ -22,7 +23,7 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
       setItems(res.reminders);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load history.");
+      setError(e instanceof Error ? e.message : t("history.loadError"));
     }
   }, [withUserId]);
 
@@ -34,7 +35,7 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
 
   return (
     <section className="flex flex-1 flex-col">
-      <div className="mt-4 flex gap-2" role="tablist" aria-label="Filter history">
+      <div className="mt-4 flex gap-2" role="tablist" aria-label={t("history.filter")}>
         {(["all", "sent", "received"] as HistoryTab[]).map((t) => (
           <button
             key={t}
@@ -53,21 +54,21 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
           <div className="space-y-3">
             <ErrorNote>{error}</ErrorNote>
             <Button variant="outline" onClick={() => void load()}>
-              Try again
+              {t("common.tryAgain")}
             </Button>
           </div>
         ) : !shown ? (
-          <SkeletonList label="Loading history" />
+          <SkeletonList label={t("history.loading")} />
         ) : shown.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-peach">
               <Mic className="h-9 w-9 text-orange" />
             </div>
-            <h2 className="mt-5 text-xl font-bold">{tab === "all" ? "No reminders yet" : tab === "sent" ? "Nothing sent yet" : "Nothing received yet"}</h2>
-            <p className="mt-2 max-w-xs text-sm text-muted">Record a voice reminder to get started.</p>
+            <h2 className="mt-5 text-xl font-bold">{tab === "all" ? t("history.empty") : tab === "sent" ? t("history.emptySent") : t("history.emptyReceived")}</h2>
+            <p className="mt-2 max-w-xs text-sm text-muted">{t("history.emptyBody")}</p>
             {emptyAction && (
               <Button className="mt-6" onClick={emptyAction} icon={<Mic className="h-5 w-5" />}>
-                New Reminder
+                {t("home.newReminder")}
               </Button>
             )}
           </div>

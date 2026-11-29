@@ -1,4 +1,5 @@
 import { api } from "../api/client";
+import { t } from "../i18n";
 
 /**
  * Web Push, best effort. Permission is only ever requested from a tap
@@ -132,18 +133,18 @@ export async function forgetPushOnLogout(): Promise<void> {
   }
 }
 
-export const PUSH_OFF_MESSAGE = "Notifications are off. You will see reminders when you open Heed.";
+export const pushOffMessage = () => t("push.offMessage");
 
 export function pushReason(state: PushState): string | null {
   switch (state) {
     case "denied":
-      return "Notifications are blocked for this site. To allow them, tap the lock icon in the address bar.";
+      return t("push.reasonDenied");
     case "unsupported":
-      return "This browser does not support push notifications.";
+      return t("push.reasonUnsupported");
     case "insecure":
-      return `Push needs HTTPS or localhost. This address (${typeof location !== "undefined" ? location.origin : "plain HTTP"}) cannot receive push notifications.`;
+      return t("push.reasonInsecure", { origin: typeof location !== "undefined" ? location.origin : "http://" });
     case "server_off":
-      return "Push is not available on this server.";
+      return t("push.reasonServer");
     default:
       return null;
   }
