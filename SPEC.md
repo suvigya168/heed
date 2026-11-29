@@ -136,7 +136,7 @@ Only these transitions are allowed. Validate every one in the data layer and rej
 - If playback cannot start after Accept: recoverable error with "Try again" and "End session" (marks the attempt Interrupted).
 
 ## 13. Screens (follow design/heed-ui.png; replace sample names with real data)
-1. Get Started
+1. Landing page at "/" for logged-out visitors (editorial, scroll-led; replaces the Get Started explainer; "Get started" opens the unchanged sign-up flow). Signed-in users go to Home.
 2. Permissions (microphone, notifications, sound; Continue stays enabled even if denied)
 3. Phone number, OTP (with the demo banner when in demo mode), profile setup (name, optional photo)
 4. Home: profile row (replaces the demo account switcher), one-tap voice start, Upcoming with countdowns, recent activity, bottom bar (Home, centre mic, Pending with badge)

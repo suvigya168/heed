@@ -6,7 +6,7 @@ import AddContact from "./screens/AddContact";
 import AudioLab from "./screens/AudioLab";
 import DeliveryLab from "./screens/DeliveryLab";
 import Contacts from "./screens/Contacts";
-import GetStarted from "./screens/GetStarted";
+import Landing from "./screens/Landing";
 import History from "./screens/History";
 import ContactHistory from "./screens/ContactHistory";
 import ReminderDetail from "./screens/ReminderDetail";
@@ -89,11 +89,13 @@ function ScreenTransition({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  // The logged-out landing page is a full-width editorial page; every app screen keeps the phone-width column.
+  const wide = useLocation().pathname === "/";
   return (
     <AuthProvider>
       <LanguageBridge>
       <LiveProvider>
-      <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-ivory">
+      <div className={`mx-auto flex min-h-dvh flex-col bg-ivory ${wide ? "" : "max-w-md"}`}>
         <Gate>
           <ThemeSync />
           <OfflineBanner />
@@ -101,7 +103,7 @@ export default function App() {
           <ServiceWorkerBridge />
           <ScreenTransition>
           <Routes>
-            <Route path="/" element={<SignedOutOnly><GetStarted /></SignedOutOnly>} />
+            <Route path="/" element={<SignedOutOnly><Landing /></SignedOutOnly>} />
             <Route path="/setup/permissions" element={<Permissions />} />
             <Route path="/signup/phone" element={<SignedOutOnly><Phone /></SignedOutOnly>} />
             <Route path="/signup/otp" element={<SignedOutOnly><Otp /></SignedOutOnly>} />
