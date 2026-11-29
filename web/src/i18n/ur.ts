@@ -168,6 +168,8 @@ export const ur: Partial<Record<Key, string>> = {
   "push.turnOn": "چالو کریں",
   "push.turnOff": "بند کریں",
   "push.bestEffort": "پش کی مکمل ضمانت نہیں۔ Heed کھلا ہو تو یاد دہانیاں بھروسے سے آتی ہیں؛ بند ہو تو یہ آپ کے براؤزر اور فون کی سیٹنگز پر منحصر ہے۔",
+  "push.notifTap": "سننے کے لیے ٹیپ کریں۔",
+  "push.notifPlain": "آپ کے لیے ایک آواز والی یاد دہانی ہے۔ سننے کے لیے ٹیپ کریں۔",
 
   "settings.title": "سیٹنگز",
   "settings.verifiedSms": "SMS سے تصدیق شدہ",

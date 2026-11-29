@@ -72,6 +72,36 @@ function applyToDocument(lang: Lang) {
   document.documentElement.dir = info.dir;
 }
 
+/* Push notifications are shown by the service worker (public/sw.js), which cannot import these
+   dictionaries. The page hands it the wording for the current language through the Cache API;
+   sw.js reads it from the same cache name and URL, and falls back to English if it is missing. */
+export const NOTIFY_TEXT_CACHE = "heed-text-v1";
+export const NOTIFY_TEXT_URL = "/__heed/notification-text.json";
+
+/** Wording for a push notification in the current language. */
+export function notificationText() {
+  return {
+    lang: langInfo().bcp47,
+    voiceReminder: t("in.voiceReminder"),
+    someone: t("common.someone"),
+    tap: t("push.notifTap"),
+    plain: t("push.notifPlain"),
+    // Default titles in every language, so a reminder without a typed title gets the plain wording.
+    defaultTitles: [...new Set(Object.values(DICTS).map((d) => d["new.defaultTitle"]).filter((s): s is string => !!s))],
+  };
+}
+
+/** Stores the notification wording for the service worker. Harmless where the Cache API is missing (no push there either). */
+export async function syncNotificationText(): Promise<void> {
+  if (typeof caches === "undefined") return;
+  try {
+    const cache = await caches.open(NOTIFY_TEXT_CACHE);
+    await cache.put(NOTIFY_TEXT_URL, new Response(JSON.stringify(notificationText()), { headers: { "content-type": "application/json" } }));
+  } catch {
+    /* the worker falls back to English */
+  }
+}
+
 export function storedLang(): Lang | null {
   try {
     const v = localStorage.getItem(KEY);
@@ -85,6 +115,7 @@ export function storedLang(): Lang | null {
 export function initLanguage(): void {
   current = storedLang() ?? "en";
   applyToDocument(current);
+  void syncNotificationText();
 }
 
 interface I18n {
@@ -101,6 +132,7 @@ export function I18nProvider({ accountLang, children }: { accountLang: Lang | nu
   const setLang = useCallback((next: Lang) => {
     current = next;
     applyToDocument(next);
+    void syncNotificationText();
     try {
       localStorage.setItem(KEY, next);
     } catch {

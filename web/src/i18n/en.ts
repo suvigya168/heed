@@ -174,6 +174,8 @@ export const en = {
   "push.turnOn": "Turn on",
   "push.turnOff": "Turn off",
   "push.bestEffort": "Push is best effort. Reminders arrive reliably while Heed is open; with Heed closed, it depends on your browser and phone settings.",
+  "push.notifTap": "Tap to listen.",
+  "push.notifPlain": "You have a voice reminder. Tap to listen.",
 
   // Settings
   "settings.title": "Settings",

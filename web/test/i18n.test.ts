@@ -68,3 +68,21 @@ it("shows a default reminder title in the viewer's language, whatever language i
   expect(reminderTitle(mr["new.defaultTitle"]!)).toBe(en["new.defaultTitle"]);
   expect(reminderTitle("  Pay the rent ")).toBe("Pay the rent"); // a typed title is kept as written
 });
+
+describe("push notification wording", () => {
+  it("is built from the dictionaries and knows every language's default title", async () => {
+    const { notificationText } = await import("../src/i18n");
+    const text = notificationText();
+    expect(text).toMatchObject({ voiceReminder: en["in.voiceReminder"], someone: en["common.someone"], tap: en["push.notifTap"], plain: en["push.notifPlain"] });
+    for (const dict of [en, ...Object.values(LOCALES)]) expect(text.defaultTitles).toContain(dict["new.defaultTitle"]);
+  });
+
+  it("matches the service worker's cache name, URL and English fallback", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+    const { NOTIFY_TEXT_CACHE, NOTIFY_TEXT_URL } = await import("../src/i18n");
+    expect(sw).toContain(`const TEXT_CACHE = "${NOTIFY_TEXT_CACHE}"`);
+    expect(sw).toContain(`const TEXT_URL = "${NOTIFY_TEXT_URL}"`);
+    for (const s of [en["in.voiceReminder"], en["common.someone"], en["push.notifTap"], en["push.notifPlain"]]) expect(sw).toContain(JSON.stringify(s));
+  });
+});

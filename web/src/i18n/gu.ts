@@ -168,6 +168,8 @@ export const gu: Partial<Record<Key, string>> = {
   "push.turnOn": "ચાલુ કરો",
   "push.turnOff": "બંધ કરો",
   "push.bestEffort": "પુશની ખાતરી નથી. Heed ખુલ્લું હોય ત્યારે રિમાઇન્ડર ભરોસાપાત્ર રીતે આવે છે; બંધ હોય ત્યારે તે તમારા બ્રાઉઝર અને ફોન સેટિંગ્સ પર આધાર રાખે છે.",
+  "push.notifTap": "સાંભળવા ટૅપ કરો.",
+  "push.notifPlain": "તમારા માટે એક અવાજ રિમાઇન્ડર છે. સાંભળવા ટૅપ કરો.",
 
   "settings.title": "સેટિંગ્સ",
   "settings.verifiedSms": "SMS થી ચકાસાયેલ",

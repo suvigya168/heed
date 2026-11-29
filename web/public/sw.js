@@ -5,6 +5,17 @@
       show the app but cannot send, receive or play reminders. */
 
 const SHELL_CACHE = "heed-shell-v1";
+// Notification wording in the user's language, written by the page (see NOTIFY_TEXT_* in src/i18n/index.tsx).
+const TEXT_CACHE = "heed-text-v1";
+const TEXT_URL = "/__heed/notification-text.json";
+const ENGLISH_TEXT = {
+  lang: "en-IN",
+  voiceReminder: "Voice reminder",
+  someone: "Someone",
+  tap: "Tap to listen.",
+  plain: "You have a voice reminder. Tap to listen.",
+  defaultTitles: ["Voice reminder"],
+};
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -20,7 +31,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) if (key !== SHELL_CACHE) await caches.delete(key);
+      for (const key of await caches.keys()) if (key !== SHELL_CACHE && key !== TEXT_CACHE) await caches.delete(key);
       await self.clients.claim();
     })(),
   );
@@ -72,20 +83,36 @@ self.addEventListener("push", (event) => {
   } catch {
     data = {};
   }
-  const sender = data.senderName || "Someone";
-  const title = `${sender} · voice reminder`;
-  const body = data.title ? `“${data.title}”. Tap to listen.` : "You have a voice reminder. Tap to listen.";
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      tag: data.attemptId || "heed-reminder",
-      renotify: true,
-      requireInteraction: true,
-      icon: "/favicon.svg",
-      data: { url: data.url || "/incoming" },
-    }),
+    (async () => {
+      const text = await notificationText();
+      const sender = data.senderName || text.someone;
+      const reminderTitle = String(data.title || "").trim();
+      // A reminder without a typed title stores a default title: use the plain wording instead.
+      const body = !reminderTitle || text.defaultTitles.includes(reminderTitle) ? text.plain : `“${reminderTitle}” · ${text.tap}`;
+      await self.registration.showNotification(`${sender} · ${text.voiceReminder}`, {
+        body,
+        lang: text.lang,
+        dir: "auto", // right to left for Urdu
+        tag: data.attemptId || "heed-reminder",
+        renotify: true,
+        requireInteraction: true,
+        icon: "/favicon.svg",
+        data: { url: data.url || "/incoming" },
+      });
+    })(),
   );
 });
+
+async function notificationText() {
+  try {
+    const res = await (await caches.open(TEXT_CACHE)).match(TEXT_URL);
+    if (res) return { ...ENGLISH_TEXT, ...(await res.json()) };
+  } catch {
+    /* fall through to English */
+  }
+  return ENGLISH_TEXT;
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

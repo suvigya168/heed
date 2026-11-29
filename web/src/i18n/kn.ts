@@ -168,6 +168,8 @@ export const kn: Partial<Record<Key, string>> = {
   "push.turnOn": "ಆನ್ ಮಾಡಿ",
   "push.turnOff": "ಆಫ್ ಮಾಡಿ",
   "push.bestEffort": "ಪುಶ್‌ಗೆ ಖಾತರಿ ಇಲ್ಲ. Heed ತೆರೆದಿದ್ದಾಗ ಜ್ಞಾಪನೆಗಳು ವಿಶ್ವಾಸಾರ್ಹವಾಗಿ ಬರುತ್ತವೆ; ಮುಚ್ಚಿದ್ದಾಗ ಅದು ನಿಮ್ಮ ಬ್ರೌಸರ್ ಮತ್ತು ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಮೇಲೆ ಅವಲಂಬಿತ.",
+  "push.notifTap": "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ.",
+  "push.notifPlain": "ನಿಮಗೆ ಒಂದು ಧ್ವನಿ ಜ್ಞಾಪನೆ ಬಂದಿದೆ. ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ.",
 
   "settings.title": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
   "settings.verifiedSms": "SMS ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",

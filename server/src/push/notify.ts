@@ -42,7 +42,7 @@ export async function pushDue(ctx: AppContext, reminderId: string, attemptId: st
         reminderId,
         attemptId,
         title: r.title,
-        senderName: sender?.displayName ?? "Someone",
+        senderName: sender?.displayName ?? null, // the service worker shows "someone" in the recipient's language
         url: `/incoming/${reminderId}/${attemptId}`,
       });
       const results = await Promise.all(

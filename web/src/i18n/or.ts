@@ -169,6 +169,8 @@ export const or: Partial<Record<Key, string>> = {
   "push.turnOn": "ଚାଲୁ କରନ୍ତୁ",
   "push.turnOff": "ବନ୍ଦ କରନ୍ତୁ",
   "push.bestEffort": "ପୁଶର ଗ୍ୟାରେଣ୍ଟି ନାହିଁ। Heed ଖୋଲା ଥିଲେ ସ୍ମାରକ ଭରସାଯୋଗ୍ୟ ଭାବେ ଆସେ; ବନ୍ଦ ଥିଲେ ଏହା ଆପଣଙ୍କ ବ୍ରାଉଜର ଓ ଫୋନ ସେଟିଂସ ଉପରେ ନିର୍ଭର କରେ।",
+  "push.notifTap": "ଶୁଣିବାକୁ ଟାପ କରନ୍ତୁ।",
+  "push.notifPlain": "ଆପଣଙ୍କ ପାଇଁ ଏକ ସ୍ୱର ସ୍ମାରକ ଆସିଛି। ଶୁଣିବାକୁ ଟାପ କରନ୍ତୁ।",
 
   "settings.title": "ସେଟିଂସ",
   "settings.verifiedSms": "SMS ଦ୍ୱାରା ଯାଞ୍ଚିତ",

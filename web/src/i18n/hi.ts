@@ -168,6 +168,8 @@ export const hi: Partial<Record<Key, string>> = {
   "push.turnOn": "चालू करें",
   "push.turnOff": "बंद करें",
   "push.bestEffort": "पुश की पूरी गारंटी नहीं है। Heed खुला हो तो रिमाइंडर भरोसे से आते हैं; बंद हो तो यह आपके ब्राउज़र और फ़ोन की सेटिंग पर निर्भर है।",
+  "push.notifTap": "सुनने के लिए टैप करें।",
+  "push.notifPlain": "आपके लिए एक आवाज़ वाला रिमाइंडर है। सुनने के लिए टैप करें।",
 
   "settings.title": "सेटिंग",
   "settings.verifiedSms": "SMS से सत्यापित",

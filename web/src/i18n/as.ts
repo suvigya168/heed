@@ -169,6 +169,8 @@ export const as: Partial<Record<Key, string>> = {
   "push.turnOn": "অন কৰক",
   "push.turnOff": "অফ কৰক",
   "push.bestEffort": "পুশৰ নিশ্চয়তা নাই। Heed খোলা থাকিলে সোঁৱৰণী নিৰ্ভৰযোগ্যভাৱে আহে; বন্ধ থাকিলে ই আপোনাৰ ব্ৰাউজাৰ আৰু ফোনৰ ছেটিংছৰ ওপৰত নিৰ্ভৰ কৰে।",
+  "push.notifTap": "শুনিবলৈ টেপ কৰক।",
+  "push.notifPlain": "আপোনাৰ বাবে এটা মাতৰ সোঁৱৰণী আছে। শুনিবলৈ টেপ কৰক।",
 
   "settings.title": "ছেটিংছ",
   "settings.verifiedSms": "SMS যোগে সত্যাপিত",
