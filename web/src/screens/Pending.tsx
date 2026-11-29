@@ -138,12 +138,12 @@ export default function Pending() {
             <p className="mt-1 max-w-xs text-sm text-muted">{tab === "me" ? t("pending.nothingForMe") : t("pending.nothingSent")}</p>
           </div>
         ) : (
-          <ul className="space-y-3">
+          <ul className="list-stagger space-y-3">
             {list.map((r) => {
               const a = lastAttempt(r);
               const open = a ? a.closedAt === null : false;
               return (
-                <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
+                <li key={r.id} className="card-lift rounded-2xl border border-line bg-surface p-4">
                   <div className="flex items-start gap-3">
                     <Mic className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
                     <div className="min-w-0 flex-1">

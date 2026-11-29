@@ -79,7 +79,7 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
                 <ErrorNote>{error} Showing the last loaded list.</ErrorNote>
               </div>
             )}
-            <ul className="space-y-2">
+            <ul className="list-stagger space-y-2">
               {shown.map((r) => (
                 <ReminderCard key={r.id} r={r} />
               ))}

@@ -18,7 +18,7 @@
           var c = localStorage.getItem("heed.theme") || "system";
           var dark = c === "dark" || (c === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#121110");
+          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0B0A09");
         } catch (e) {}
       })();
     </script>

@@ -44,15 +44,20 @@
   --chip-interrupted-fg: #8a4212;
   --chip-ignored-bg: #ecebea;
   --chip-ignored-fg: #55504b;
+
+  --focus: #9a4a14; /* keyboard focus ring (orange text tone: 5.8:1 on the page; the brand orange was only 3.05:1) */
+  --icon-quiet: #ca7a3f; /* decorative icons: brand orange in light mode */
+  --shadow-lift: 0 8px 18px -6px rgb(14 14 14 / 0.16), 0 2px 4px rgb(14 14 14 / 0.05); /* hovered cards */
+  --shadow-button: 0 4px 12px -3px rgb(14 14 14 / 0.22); /* hovered filled buttons */
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #121110;
+  --paper: #0b0a09; /* deeper charcoal (was #121110) */
   --ink: #f3ede6;
-  --surface: #1e1b19;
+  --surface: #211e1b; /* cards stand further off the page (1.19:1, was 1.10:1) */
   --muted: #a8a098;
-  --line: #34302c;
+  --line: #403a35; /* stronger card borders (1.48:1 on cards, was 1.31:1) */
   --peach: #3a2a1f;
   --orange: #ca7a3f;
   --orange-ink: #f2a86e;
@@ -67,7 +72,7 @@
   --danger-bg: #3a1d1a;
   --danger-ink: #f4a9a0;
 
-  --chip-scheduled-bg: #34302c;
+  --chip-scheduled-bg: #3a3531;
   --chip-scheduled-fg: #e8e1da;
   --chip-delivered-bg: #1e3347;
   --chip-delivered-fg: #bfd8ee;
@@ -79,8 +84,13 @@
   --chip-missed-fg: #f5c2bc;
   --chip-interrupted-bg: #4a2e18;
   --chip-interrupted-fg: #f7c59e;
-  --chip-ignored-bg: #2e2c2a;
+  --chip-ignored-bg: #35322f;
   --chip-ignored-fg: #c9c3bd;
+
+  --focus: #f2a86e;
+  --icon-quiet: #c9b9aa; /* decorative icons go warm ivory: orange is kept for primary actions and active states */
+  --shadow-lift: 0 10px 24px -8px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-button: 0 6px 16px -4px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -132,10 +142,15 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-orange);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Decorative orange icons (list and empty-state icons, spinners). Text spans such as the logo dot
+   and the Get Started highlight are brand marks and stay orange. */
+svg.text-orange {
+  color: var(--icon-quiet);
 }

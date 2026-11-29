@@ -324,7 +324,7 @@ export default function Incoming() {
     };
     const v = views[result];
     return (
-      <main className="flex flex-1 flex-col items-center px-6 pb-8 pt-20 text-center">
+      <main className="incoming-screen flex flex-1 flex-col items-center px-6 pb-8 pt-20 text-center">
         {result === "heeded" ? (
           <div className="pop-in flex h-24 w-24 items-center justify-center rounded-full bg-success text-white">
             <Check className="tick-draw h-14 w-14" strokeWidth={3} aria-hidden="true" />
@@ -350,7 +350,7 @@ export default function Incoming() {
 
   if (!session || !reminder || !attempt) {
     return (
-      <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+      <main className="incoming-screen flex flex-1 flex-col items-center justify-center px-6 text-center">
         <Phone className="h-10 w-10 text-muted" />
         <h1 className="mt-4 text-xl font-bold">{t("in.nothing")}</h1>
         <p className="mt-2 text-sm text-muted">{t("in.nothingBody")}</p>
@@ -363,7 +363,7 @@ export default function Incoming() {
 
   if (ringing) {
     return (
-      <main className="incoming-enter flex flex-1 flex-col items-center px-6 pb-10 pt-14 text-center">
+      <main className="incoming-screen incoming-enter flex flex-1 flex-col items-center px-6 pb-10 pt-14 text-center">
         <div className="ring-pulse rounded-full" style={{ viewTransitionName: "sender-avatar" }}>
           <Avatar name={senderName} size={112} />
         </div>
@@ -423,7 +423,7 @@ export default function Incoming() {
 
   // Accepted: playback, then acknowledgement.
   return (
-    <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
+    <main className="incoming-screen flex flex-1 flex-col px-6 pb-8 pt-6">
       <header className="flex items-center gap-3">
         <button type="button" onClick={() => void leave()} className="-ms-2 rounded-full p-2 hover:bg-peach/40" aria-label={t("in.leave")}>
           <ChevronLeft className="h-6 w-6 rtl:rotate-180" />

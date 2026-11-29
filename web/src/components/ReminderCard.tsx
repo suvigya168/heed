@@ -18,7 +18,7 @@ export default function ReminderCard({ r }: { r: Reminder }) {
   const from = r.sender.displayName ?? t("common.someone");
   const to = r.recipient.displayName ?? t("common.someone");
   return (
-    <li className="rounded-2xl border border-line bg-surface">
+    <li className="card-lift rounded-2xl border border-line bg-surface">
       <div className="flex items-start gap-3 p-3">
         <button
           type="button"

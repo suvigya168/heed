@@ -123,7 +123,7 @@ export default function Home() {
         ) : shownUpcoming.length === 0 ? (
           <p className="text-sm text-muted">{t("home.nothingScheduled")}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="list-stagger space-y-2">
             {shownUpcoming.slice(0, 3).map((r) => (
               <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
                 <Mic className="h-5 w-5 shrink-0 text-orange" />
@@ -173,13 +173,13 @@ export default function Home() {
             </span>
           </button>
         ) : (
-          <ul className="space-y-2">
+          <ul className="list-stagger space-y-2">
             {onHeed.slice(0, 3).map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
                   onClick={() => navigate(`/history/contact/${c.user!.id}`)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start"
+                  className="card-lift flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-start"
                 >
                   <Avatar name={c.name} size={36} />
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>

@@ -59,6 +59,77 @@ button:not(:disabled):active {
   }
 }
 
+/* Filled and card-style buttons: on hover a tint and a soft shadow fade in. Both live on one
+   ::before layer behind the label (isolation keeps it above the button's own fill), and only
+   its opacity animates. The tint strengths are checked in test/contrast.test.ts. */
+:is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface) {
+  position: relative;
+  isolation: isolate;
+}
+:is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+  box-shadow: var(--shadow-button);
+  /* dark fills with white labels darken (contrast goes up) */
+  background: rgb(0 0 0 / 0.12);
+}
+:is(button.bg-charcoal, button.bg-surface)::before {
+  /* ink and card fills take a little of their own label colour, so they lighten in dark mode and darken in light */
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+button.bg-surface::before {
+  box-shadow: none; /* card-style buttons lift instead (below) */
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface):not(:disabled):hover {
+    opacity: 1; /* the tint replaces the generic fade */
+  }
+  :is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface):not(:disabled):hover::before {
+    opacity: 1;
+  }
+}
+
+/* Cards that open something lift about 2 px with a soft shadow on hover (mouse and trackpad
+   only, never touch). The shadow is a pseudo-element faded in with opacity. */
+.card-lift {
+  position: relative;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.card-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+  .card-lift:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Lists on Home, History and Pending: the first six items rise in one after another (40 ms apart). */
+.list-stagger > * {
+  animation: rise-in var(--motion-base) var(--ease-out) backwards;
+}
+.list-stagger > :nth-child(2) { animation-delay: 40ms; }
+.list-stagger > :nth-child(3) { animation-delay: 80ms; }
+.list-stagger > :nth-child(4) { animation-delay: 120ms; }
+.list-stagger > :nth-child(5) { animation-delay: 160ms; }
+.list-stagger > :nth-child(n + 6) { animation-delay: 200ms; }
+
 /* Level bars pulse while recording. */
 @keyframes rec-bar {
   0%,
@@ -233,7 +304,8 @@ button:not(:disabled):active {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  button:not(:disabled):active {
+  button:not(:disabled):active,
+  .card-lift:hover {
     transform: none;
   }
   .ring-pulse::after {
@@ -256,4 +328,21 @@ button:not(:disabled):active {
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* The incoming screen keeps only its ring pulse and the Heeded tick: no hover layers there. */
+.incoming-screen :is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface)::before {
+  content: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .incoming-screen :is(button.bg-accent, button.bg-orange, button.bg-success, button.bg-danger, button.bg-charcoal, button.bg-surface):not(:disabled):hover {
+    opacity: 0.92; /* unchanged from before this pass */
+  }
+}
+
+/* Theme switch: the whole page cross-fades (lib/theme.ts), so nothing transitions colour underneath. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }

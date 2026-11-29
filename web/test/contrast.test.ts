@@ -27,7 +27,17 @@ export function contrast(a: string, b: string): number {
 }
 
 const WHITE = "#ffffff";
+const BLACK = "#000000";
 type Pair = [fg: string, bg: string, min: number, what: string];
+
+/** `top` laid over `base` at `alpha` (the hover tints in motion.css). */
+function mix(top: string, base: string, alpha: number): string {
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
+  return "#" + [1, 3, 5].map((i) => Math.round(ch(top, i) * alpha + ch(base, i) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
+}
+/** Must match the hover tints in motion.css: dark fills with white text darken; ink and card fills tint with their own text colour. */
+const HOVER_DARKEN = 0.12;
+const HOVER_TINT = 0.1;
 
 /** Text needs 4.5:1 (WCAG AA). Icons and button shapes need 3:1. */
 function pairs(t: Record<string, string>): Pair[] {
@@ -55,6 +65,15 @@ function pairs(t: Record<string, string>): Pair[] {
     [t.orange, t.paper, 3, "orange icons on page"],
     [t.orange, t.surface, 3, "orange icons on cards"],
     [t.info, t.surface, 3, "Delivered timeline dot"],
+    [t.focus, t.paper, 3, "keyboard focus ring on page"],
+    [t.focus, t.surface, 3, "keyboard focus ring on cards"],
+    [t["icon-quiet"], t.paper, 3, "decorative icons on page"],
+    [t["icon-quiet"], t.surface, 3, "decorative icons on cards"],
+    [t.paper, mix(t.paper, t.ink, HOVER_TINT), 4.5, "primary button, hovered"],
+    [t["on-accent"], mix(BLACK, t.accent, HOVER_DARKEN), 4.5, "orange button, hovered"],
+    [WHITE, mix(BLACK, t.success, HOVER_DARKEN), 4.5, "Heeded button, hovered"],
+    [t["on-danger"], mix(BLACK, t.danger, HOVER_DARKEN), 4.5, "Delete button, hovered"],
+    [t.ink, mix(t.ink, t.surface, HOVER_TINT), 4.5, "outline button, hovered"],
     ...chips,
   ];
 }
