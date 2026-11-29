@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { Check, Mic, MoreVertical, Phone as PhoneIcon, Play, User, X, ChevronLeft } from "lucide-react";
 import { t } from "../i18n";
 
@@ -77,7 +77,7 @@ export function Phone({ children, className, style }: { children: ReactNode; cla
 }
 
 /** The incoming screen, as the recipient sees it. */
-export function IncomingScreen({ className = "", actionsStyle, acceptStyle }: { className?: string; actionsStyle?: CSSProperties; acceptStyle?: CSSProperties }) {
+export function IncomingScreen({ className = "", actionsClass = "", acceptClass = "" }: { className?: string; actionsClass?: string; acceptClass?: string }) {
   return (
     <div className={`absolute inset-0 flex flex-col items-center px-5 pb-7 pt-14 ${className}`}>
       <span className="flex h-20 w-20 items-center justify-center rounded-full bg-peach text-orange-dark ring-8 ring-peach/40">
@@ -90,14 +90,14 @@ export function IncomingScreen({ className = "", actionsStyle, acceptStyle }: { 
         <Waveform n={6} gap={4} height={14} stroke={2} seed={2} />
         <span dir="auto">{t("landing.demo.message", { time: "1:07" })}</span>
       </p>
-      <div className="mt-auto flex w-full justify-around" style={actionsStyle}>
+      <div className={`mt-auto flex w-full justify-around ${actionsClass}`}>
         <span className="flex flex-col items-center gap-2 text-xs text-muted">
           <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-charcoal">
             <X className="h-6 w-6" strokeWidth={1.6} />
           </span>
           {t("landing.demo.notNow")}
         </span>
-        <span className="flex flex-col items-center gap-2 text-xs" style={acceptStyle}>
+        <span className={`flex flex-col items-center gap-2 text-xs ${acceptClass}`}>
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white">
             <PhoneIcon className="h-6 w-6" strokeWidth={1.8} />
           </span>
@@ -109,7 +109,20 @@ export function IncomingScreen({ className = "", actionsStyle, acceptStyle }: { 
 }
 
 /** The playback screen with the Heeded button. `played` is the share of the waveform already heard. */
-export function PlaybackScreen({ className = "", played = 1, time = "1:07", waveClass, barClass }: { className?: string; played?: number; time?: string; waveClass?: string; barClass?: string }) {
+export function PlaybackScreen({
+  className = "",
+  played = 1,
+  time = "1:07",
+  live = false,
+  timeRef,
+}: {
+  className?: string;
+  played?: number;
+  time?: string;
+  /** Story mode: the orange layer and the progress bar are revealed by the timed `run-listen` animation. */
+  live?: boolean;
+  timeRef?: Ref<HTMLSpanElement>;
+}) {
   return (
     <div className={`absolute inset-0 flex flex-col px-5 pb-7 pt-12 ${className}`}>
       <div className="flex items-center gap-2.5">
@@ -124,14 +137,15 @@ export function PlaybackScreen({ className = "", played = 1, time = "1:07", wave
         <MoreVertical className="h-4 w-4 text-muted" />
       </div>
       <p className="mt-6 self-center rounded-full bg-surface px-4 py-1.5 text-sm font-semibold shadow-sm">{t("landing.demo.title")}</p>
-      <div className={`mt-6 flex justify-center ${waveClass ?? ""}`} dir="ltr">
-        <Waveform n={30} gap={6.4} height={44} stroke={3} played={played} seed={1} />
+      <div className="relative mt-6 flex justify-center" dir="ltr">
+        <Waveform n={30} gap={6.4} height={44} stroke={3} played={live ? 0 : played} seed={1} />
+        {live && <Waveform n={30} gap={6.4} height={44} stroke={3} played={1} seed={1} className="st-wave-top absolute top-0" />}
       </div>
       <div className="mt-4 h-1 overflow-hidden rounded-full bg-line" dir="ltr">
-        <div className={`h-full origin-left rounded-full bg-orange ${barClass ?? ""}`} style={barClass ? undefined : { transform: `scaleX(${played})` }} />
+        <div className={`h-full origin-left rounded-full bg-orange ${live ? "st-bar" : ""}`} style={live ? undefined : { transform: `scaleX(${played})` }} />
       </div>
       <p className="mt-1.5 text-end text-[11px] text-muted" dir="ltr">
-        <span data-time>{time}</span> / 1:07
+        <span ref={timeRef}>{time}</span> / 1:07
       </p>
       <p className="mt-5 flex items-center gap-2 rounded-2xl bg-surface px-3 py-2.5 text-xs text-muted">
         <Play className="h-3.5 w-3.5 text-orange-dark" fill="currentColor" />
