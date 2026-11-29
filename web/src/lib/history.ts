@@ -22,7 +22,7 @@ export interface TimelineEvent {
   attemptNo?: number;
 }
 
-const PUSH_LABEL: Record<Attempt["pushStatus"], Key> = {
+export const PUSH_LABEL: Record<Attempt["pushStatus"], Key> = {
   sent: "detail.pushSent",
   failed: "detail.pushFailed",
   none: "detail.pushNone",

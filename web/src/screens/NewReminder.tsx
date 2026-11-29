@@ -8,7 +8,7 @@ import Recorder from "../components/Recorder";
 import { ErrorNote, Spinner, TextField } from "../components/ui";
 import { clearDraft, emptyDraft, loadDraft, saveDraft, type Draft } from "../lib/draft";
 import { formatDuration, formatWhen, mmss } from "../lib/format";
-import { DEFAULT_TITLE, MIN_LEAD_MS, parseCommand, resolveWhen, type ContactOption, type PersonResult, type WhenResult } from "../lib/parser";
+import { MIN_LEAD_MS, parseCommand, resolveWhen, type ContactOption, type PersonResult, type WhenResult } from "../lib/parser";
 import type { Recording } from "../lib/recorder";
 import { SpeechSession, getRecognitionCtor, type SpeechErrorKind, type SpeechLang } from "../lib/speech";
 import { langInfo, t } from "../i18n";
@@ -451,7 +451,7 @@ export default function NewReminder() {
     try {
       const form = new FormData();
       form.append("recipientId", draft.recipient.userId);
-      form.append("title", (draft.title || DEFAULT_TITLE).trim());
+      form.append("title", (draft.title || t("new.defaultTitle")).trim());
       form.append("scheduledAt", String(scheduledAt));
       form.append("mimeType", recording.mimeType);
       form.append("durationMs", String(recording.durationMs));
@@ -596,7 +596,7 @@ export default function NewReminder() {
               label={t("new.title")}
               value={draft.title}
               onChange={(v) => update({ title: v.slice(0, 80), titleEdited: true })}
-              placeholder={DEFAULT_TITLE}
+              placeholder={t("new.defaultTitle")}
               maxLength={80}
             />
           </div>

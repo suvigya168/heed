@@ -10,7 +10,7 @@ import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
 import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
-import { t } from "../i18n";
+import { langInfo, t } from "../i18n";
 
 function greeting(hour: number): string {
   if (hour < 12) return t("home.morning");
@@ -22,6 +22,8 @@ export default function Home() {
   const navigate = useNavigate();
   const user = useAuth().user!;
   const firstName = (user.displayName ?? "").split(/\s+/)[0];
+  // Urdu (right-to-left) uses its own comma and full stop; <bdi> keeps a Latin-script name from reordering them.
+  const rtl = langInfo().dir === "rtl";
   const [contacts, setContacts] = useState<Contact[] | null>(null);
   const [contactsError, setContactsError] = useState(false);
   const [upcoming, setUpcoming] = useState<Reminder[] | null>(null);
@@ -89,9 +91,11 @@ export default function Home() {
       </button>
 
       <h1 className="mt-6 text-3xl font-extrabold leading-tight">
-        {greeting(new Date().getHours())},
+        {greeting(new Date().getHours())}
+        {rtl ? "،" : ","}
         <br />
-        {firstName}.
+        <bdi>{firstName}</bdi>
+        {rtl ? "۔" : "."}
       </h1>
 
       <Button className="mt-5 w-full" onClick={() => navigate("/new?listen=1")} icon={<Mic className="h-5 w-5" />}>

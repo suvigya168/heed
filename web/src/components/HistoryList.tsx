@@ -36,16 +36,16 @@ export default function HistoryList({ withUserId, emptyAction }: { withUserId?: 
   return (
     <section className="flex flex-1 flex-col">
       <div className="mt-4 flex gap-2" role="tablist" aria-label={t("history.filter")}>
-        {(["all", "sent", "received"] as HistoryTab[]).map((t) => (
+        {(["all", "sent", "received"] as HistoryTab[]).map((id) => (
           <button
-            key={t}
+            key={id}
             type="button"
             role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${tab === t ? "bg-accent text-on-accent" : "bg-surface text-charcoal"}`}
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === id ? "bg-accent text-on-accent" : "bg-surface text-charcoal"}`}
           >
-            {t}
+            {t(`history.${id}`)}
           </button>
         ))}
       </div>

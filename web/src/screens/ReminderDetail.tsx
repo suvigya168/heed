@@ -7,7 +7,7 @@ import Player from "../components/Player";
 import StatusChip from "../components/StatusChip";
 import { BackHeader, ErrorNote, Spinner } from "../components/ui";
 import { formatWhen, formatWhenPrecise, mmss } from "../lib/format";
-import { buildTimeline, canRingAgain, type TimelineEvent } from "../lib/history";
+import { PUSH_LABEL, buildTimeline, canRingAgain, type TimelineEvent } from "../lib/history";
 import { useLive } from "../state/live";
 import { t } from "../i18n";
 
@@ -51,7 +51,7 @@ function AttemptRow({ a }: { a: Attempt }) {
           </div>
         ))}
         <dt className="text-muted">{t("detail.push")}</dt>
-        <dd>{a.initiatedBy === "recipient" ? t("detail.pushNotSent") : a.pushStatus}</dd>
+        <dd>{a.initiatedBy === "recipient" ? t("detail.pushNotSent") : t(PUSH_LABEL[a.pushStatus])}</dd>
       </dl>
       {a.pushDetail && a.initiatedBy !== "recipient" && <p className="mt-2 text-xs text-muted">{a.pushDetail}</p>}
     </li>
@@ -79,7 +79,7 @@ export default function ReminderDetail() {
     } catch (e) {
       setError({
         notFound: e instanceof ApiError && e.status === 404,
-        message: e instanceof Error ? e.message : "Could not load this reminder.",
+        message: e instanceof Error ? e.message : t("detail.loadError"),
       });
     }
   }, [id]);
@@ -170,16 +170,16 @@ export default function ReminderDetail() {
       </section>
 
       <div className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-surface p-1" role="tablist">
-        {(["timeline", "attempts", "details"] as Tab[]).map((t) => (
+        {(["timeline", "attempts", "details"] as Tab[]).map((id) => (
           <button
-            key={t}
+            key={id}
             type="button"
             role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === t ? "bg-accent text-on-accent" : ""}`}
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`rounded-full py-2 text-sm font-semibold ${tab === id ? "bg-accent text-on-accent" : ""}`}
           >
-            {t}
+            {t(`detail.${id}`)}
           </button>
         ))}
       </div>

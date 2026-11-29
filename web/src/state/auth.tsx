@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, api, type SelfUser } from "../api/client";
 import { forgetPushOnLogout } from "../lib/push";
+import { t } from "../i18n";
 
 type AuthState =
   | { status: "loading" }
@@ -28,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState({ status: "signedIn", user: me.user, needsProfile: me.needsProfile });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setState({ status: "signedOut" });
-      else setState({ status: "error", message: err instanceof Error ? err.message : "Could not load your account." });
+      else setState({ status: "error", message: err instanceof Error ? err.message : t("common.somethingWrong") });
     }
   }, []);
 
