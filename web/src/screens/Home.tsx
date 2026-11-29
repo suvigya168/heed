@@ -10,7 +10,7 @@ import { countdown, formatWhen } from "../lib/format";
 import { useAuth } from "../state/auth";
 import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
-import { langInfo, t } from "../i18n";
+import { langInfo, reminderTitle, t } from "../i18n";
 
 function greeting(hour: number): string {
   if (hour < 12) return t("home.morning");
@@ -128,9 +128,9 @@ export default function Home() {
               <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
                 <Mic className="h-5 w-5 shrink-0 text-orange" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{r.title}</p>
+                  <p className="truncate font-semibold">{reminderTitle(r.title)}</p>
                   <p className="truncate text-xs text-muted">
-                    To {r.recipient.displayName} · {formatWhen(r.scheduledAt)}
+                    {t("home.to", { name: r.recipient.displayName ?? t("common.someone") })} · {formatWhen(r.scheduledAt)}
                   </p>
                 </div>
                 <span className="shrink-0 text-xs font-semibold text-orange-dark tabular-nums" aria-live="off">

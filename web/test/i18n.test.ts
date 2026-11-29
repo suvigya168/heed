@@ -5,6 +5,7 @@ import { gu } from "../src/i18n/gu";
 import { hi } from "../src/i18n/hi";
 import { kn } from "../src/i18n/kn";
 import { ml } from "../src/i18n/ml";
+import { mr } from "../src/i18n/mr";
 import { or } from "../src/i18n/or";
 import { pa } from "../src/i18n/pa";
 import { ta } from "../src/i18n/ta";
@@ -21,8 +22,9 @@ const SCRIPT: Record<string, RegExp> = {
   as: /[ঀ-৿]/, // Bengali-Assamese
   ta: /[஀-௿]/, // Tamil
   ml: /[ഀ-ൿ]/, // Malayalam
+  mr: /[ऀ-ॿ]/, // Devanagari (Marathi)
 };
-const LOCALES: Record<string, Partial<Record<Key, string>>> = { hi, pa, ur, kn, or, gu, as, ta, ml };
+const LOCALES: Record<string, Partial<Record<Key, string>>> = { hi, pa, ur, kn, or, gu, as, ta, ml, mr };
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe.each(Object.entries(LOCALES))("%s translations", (code, dict) => {
@@ -46,9 +48,23 @@ describe.each(Object.entries(LOCALES))("%s translations", (code, dict) => {
   });
 });
 
+it("Marathi is not Hindi copied over (both use Devanagari, so the script check alone cannot tell)", () => {
+  const shared = (Object.keys(mr) as Key[]).filter((k) => /[ऀ-ॿ]{3,}/.test(mr[k] ?? "") && mr[k] === hi[k]);
+  // Some words are genuinely shared (संपर्क, इतिहास, भाषा, तारीख), so allow a small overlap, about 6% today.
+  expect(shared.length).toBeLessThan(Object.keys(mr).length * 0.1);
+});
+
 it("reports coverage (English is the fallback for anything missing)", () => {
   const total = Object.keys(en).length;
   const coverage = Object.fromEntries(Object.entries(LOCALES).map(([c, d]) => [c, `${Object.keys(d).length}/${total}`]));
   console.log("translation coverage:", coverage);
   expect(total).toBeGreaterThan(300);
+});
+
+it("shows a default reminder title in the viewer's language, whatever language it was saved in", async () => {
+  const { reminderTitle } = await import("../src/i18n");
+  expect(reminderTitle("")).toBe(en["new.defaultTitle"]);
+  expect(reminderTitle("Voice reminder")).toBe(en["new.defaultTitle"]); // the server's stored default
+  expect(reminderTitle(mr["new.defaultTitle"]!)).toBe(en["new.defaultTitle"]);
+  expect(reminderTitle("  Pay the rent ")).toBe("Pay the rent"); // a typed title is kept as written
 });

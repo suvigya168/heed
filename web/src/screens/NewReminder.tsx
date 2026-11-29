@@ -11,7 +11,7 @@ import { formatDuration, formatWhen, mmss } from "../lib/format";
 import { MIN_LEAD_MS, parseCommand, resolveWhen, type ContactOption, type PersonResult, type WhenResult } from "../lib/parser";
 import type { Recording } from "../lib/recorder";
 import { SpeechSession, getRecognitionCtor, type SpeechErrorKind, type SpeechLang } from "../lib/speech";
-import { langInfo, t } from "../i18n";
+import { langInfo, reminderTitle, t } from "../i18n";
 
 type Step = 1 | 2 | 3 | "done";
 
@@ -180,7 +180,7 @@ function SayWhoAndWhen(props: {
     if (!whenIssue) return null;
     switch (whenIssue.kind) {
       case "at":
-        return t("new.assumed", { time: new Date(whenIssue.at).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit" }) });
+        return t("new.assumed", { time: new Date(whenIssue.at).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit", numberingSystem: "latn" }) });
       case "past":
         return t("new.pastPick", { when: formatWhen(whenIssue.at) });
       case "too_soon":
@@ -451,7 +451,7 @@ export default function NewReminder() {
     try {
       const form = new FormData();
       form.append("recipientId", draft.recipient.userId);
-      form.append("title", (draft.title || t("new.defaultTitle")).trim());
+      form.append("title", draft.title.trim()); // blank = server default, shown in each viewer's language
       form.append("scheduledAt", String(scheduledAt));
       form.append("mimeType", recording.mimeType);
       form.append("durationMs", String(recording.durationMs));
@@ -492,7 +492,7 @@ export default function NewReminder() {
         <h1 className="rise-in mt-5 text-3xl font-extrabold">Scheduled</h1>
         {created ? (
           <p className="mt-3 text-lg">
-            {t("new.scheduledBody", { title: created.title, name: draft.recipient?.name ?? who, when: formatWhen(created.scheduledAt) })}
+            {t("new.scheduledBody", { title: reminderTitle(created.title), name: draft.recipient?.name ?? who, when: formatWhen(created.scheduledAt) })}
           </p>
         ) : (
           <p className="mt-3 text-lg">{t("new.alreadyScheduled")}</p>

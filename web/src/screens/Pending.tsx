@@ -9,7 +9,7 @@ import { BackHeader, ErrorNote } from "../components/ui";
 import { formatWhen } from "../lib/format";
 import { SkeletonList } from "../components/Skeleton";
 import { useLive } from "../state/live";
-import { t } from "../i18n";
+import { reminderTitle, t } from "../i18n";
 
 type Tab = "me" | "sent";
 
@@ -148,7 +148,7 @@ export default function Pending() {
                     <Mic className="mt-0.5 h-5 w-5 shrink-0 text-orange" />
                     <div className="min-w-0 flex-1">
                       <button type="button" onClick={() => navigate(`/reminders/${r.id}`)} className="block max-w-full truncate text-start font-semibold hover:underline">
-                        {r.title}
+                        {reminderTitle(r.title)}
                       </button>
                       <p className="truncate text-xs text-muted">
                         {tab === "me" ? t("pending.from", { name: r.sender.displayName ?? "" }) : t("pending.to", { name: r.recipient.displayName ?? "" })} · {formatWhen(r.scheduledAt)}

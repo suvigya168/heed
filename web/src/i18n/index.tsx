@@ -5,12 +5,13 @@ import { gu } from "./gu";
 import { hi } from "./hi";
 import { kn } from "./kn";
 import { ml } from "./ml";
+import { mr } from "./mr";
 import { or } from "./or";
 import { pa } from "./pa";
 import { ta } from "./ta";
 import { ur } from "./ur";
 
-export type Lang = "en" | "hi" | "pa" | "ur" | "kn" | "or" | "gu" | "as" | "ta" | "ml";
+export type Lang = "en" | "hi" | "pa" | "ur" | "kn" | "or" | "gu" | "as" | "ta" | "ml" | "mr";
 
 /** The interface languages, in the order shown in the picker. English is the fallback for any missing text. */
 export const LANGUAGES: { code: Lang; native: string; english: string; bcp47: string; dir: "ltr" | "rtl" }[] = [
@@ -24,12 +25,23 @@ export const LANGUAGES: { code: Lang; native: string; english: string; bcp47: st
   { code: "as", native: "অসমীয়া", english: "Assamese", bcp47: "as-IN", dir: "ltr" },
   { code: "ta", native: "தமிழ்", english: "Tamil", bcp47: "ta-IN", dir: "ltr" },
   { code: "ml", native: "മലയാളം", english: "Malayalam", bcp47: "ml-IN", dir: "ltr" },
+  { code: "mr", native: "मराठी", english: "Marathi", bcp47: "mr-IN", dir: "ltr" },
 ];
 
-const DICTS: Record<Lang, Partial<Record<Key, string>>> = { en, hi, pa, ur, kn, or, gu, as, ta, ml };
+const DICTS: Record<Lang, Partial<Record<Key, string>>> = { en, hi, pa, ur, kn, or, gu, as, ta, ml, mr };
 const KEY = "heed.lang";
 
 let current: Lang = "en";
+
+/**
+ * A reminder saved without a typed title stores a default (the server's is "Voice reminder").
+ * Show any default, whichever language it was saved in, in the viewer's own language.
+ */
+export function reminderTitle(title: string): string {
+  const s = title.trim();
+  if (!s || Object.values(DICTS).some((d) => d["new.defaultTitle"] === s)) return t("new.defaultTitle");
+  return s;
+}
 
 export function isLang(v: unknown): v is Lang {
   return typeof v === "string" && v in DICTS;

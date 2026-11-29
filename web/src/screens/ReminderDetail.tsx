@@ -9,7 +9,7 @@ import { BackHeader, ErrorNote, Spinner } from "../components/ui";
 import { formatWhen, formatWhenPrecise, mmss } from "../lib/format";
 import { PUSH_LABEL, buildTimeline, canRingAgain, type TimelineEvent } from "../lib/history";
 import { useLive } from "../state/live";
-import { t } from "../i18n";
+import { reminderTitle, t } from "../i18n";
 
 type Tab = "timeline" | "attempts" | "details";
 
@@ -136,7 +136,7 @@ export default function ReminderDetail() {
         <div className="flex items-start gap-3">
           <Mic className="mt-0.5 h-5 w-5 text-orange" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">{r.title}</p>
+            <p className="font-semibold">{reminderTitle(r.title)}</p>
             <p className="text-sm text-muted">{who}</p>
           </div>
           <StatusChip status={r.status} />
@@ -217,7 +217,7 @@ export default function ReminderDetail() {
           <dt className="text-muted">{t("new.to")}</dt>
           <dd>{r.recipient.displayName}</dd>
           <dt className="text-muted">{t("new.title")}</dt>
-          <dd>{r.title}</dd>
+          <dd>{reminderTitle(r.title)}</dd>
           <dt className="text-muted">{t("detail.scheduledFor")}</dt>
           <dd>{formatWhen(r.scheduledAt)}</dd>
           <dt className="text-muted">{t("detail.length")}</dt>

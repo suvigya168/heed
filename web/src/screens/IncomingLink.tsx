@@ -8,7 +8,7 @@ import { ErrorNote, Spinner } from "../components/ui";
 import { formatWhen } from "../lib/format";
 import { useLive } from "../state/live";
 import Incoming from "./Incoming";
-import { t, type Key } from "../i18n";
+import { reminderTitle, t, type Key } from "../i18n";
 
 type View = { kind: "loading" } | { kind: "live" } | { kind: "ended"; reminder: Reminder | null; why: string } | { kind: "error"; message: string };
 
@@ -76,11 +76,11 @@ export default function IncomingLink() {
       {r && (
         <div className="mt-6 w-full rounded-2xl border border-line bg-surface p-4 text-start">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate font-semibold">{r.title}</p>
+            <p className="truncate font-semibold">{reminderTitle(r.title)}</p>
             <StatusChip status={r.status} />
           </div>
           <p className="mt-1 text-xs text-muted">
-            From {r.sender.displayName} · {formatWhen(r.scheduledAt)}
+            {t("link.from", { name: r.sender.displayName ?? t("common.someone"), when: formatWhen(r.scheduledAt) })}
           </p>
         </div>
       )}

@@ -60,7 +60,7 @@ export default function ContactHistory() {
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-bold">{contact.name}</p>
           {contact.user?.displayName && contact.user.displayName !== contact.name && (
-            <p className="text-xs text-muted">On Heed as {contact.user.displayName}</p>
+            <p className="text-xs text-muted">{t("contacts.onHeedAs", { name: contact.user.displayName ?? t("common.someone") })}</p>
           )}
         </div>
         <Button className="min-h-10 px-4 text-sm" onClick={newForContact} icon={<Mic className="h-4 w-4" />}>

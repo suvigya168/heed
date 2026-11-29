@@ -95,7 +95,7 @@ describe("appearance (theme) on the account", () => {
 describe("interface language on the account", () => {
   it("is unset by default, saves any of the 10 languages, rejects others", async () => {
     expect((await request(s.app).get("/api/me").set("Cookie", b)).body.user.language).toBeNull();
-    for (const language of ["hi", "ur", "ml", "en"]) {
+    for (const language of ["hi", "ur", "ml", "mr", "en"]) {
       expect((await request(s.app).patch("/api/me").set("Cookie", b).send({ language })).body.user.language).toBe(language);
     }
     expect((await request(s.app).patch("/api/me").set("Cookie", b).send({ language: "fr" })).status).toBe(400);

@@ -55,7 +55,7 @@ export function setTheme(db: DB, id: string, theme: Theme): void {
 }
 
 /** Interface languages offered (English is the fallback for any missing text). */
-export const LANGUAGES = ["en", "hi", "pa", "ur", "kn", "or", "gu", "as", "ta", "ml"] as const;
+export const LANGUAGES = ["en", "hi", "pa", "ur", "kn", "or", "gu", "as", "ta", "ml", "mr"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export function setLanguage(db: DB, id: string, language: Language): void {

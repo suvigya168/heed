@@ -36,15 +36,15 @@ function dayWords(ms: number, time: string): string {
   tomorrow.setDate(today.getDate() + 1);
   if (d.toDateString() === today.toDateString()) return t("time.today", { time });
   if (d.toDateString() === tomorrow.toDateString()) return t("time.tomorrow", { time });
-  return t("time.other", { date: d.toLocaleDateString(langInfo().bcp47, { day: "numeric", month: "short" }), time });
+  return t("time.other", { date: d.toLocaleDateString(langInfo().bcp47, { day: "numeric", month: "short", numberingSystem: "latn" }), time });
 }
 
 /** "Today, 4:00 pm" in the interface language. */
 export function formatWhen(ms: number): string {
-  return dayWords(ms, new Date(ms).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit" }));
+  return dayWords(ms, new Date(ms).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit", numberingSystem: "latn" }));
 }
 
 /** Like formatWhen, with seconds: for timelines, where several events share a minute. */
 export function formatWhenPrecise(ms: number): string {
-  return dayWords(ms, new Date(ms).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit", second: "2-digit" }));
+  return dayWords(ms, new Date(ms).toLocaleTimeString(langInfo().bcp47, { hour: "numeric", minute: "2-digit", second: "2-digit", numberingSystem: "latn" }));
 }

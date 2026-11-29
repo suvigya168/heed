@@ -5,7 +5,7 @@ import { audioUrl, type Reminder } from "../api/client";
 import { formatWhen, mmss } from "../lib/format";
 import Player from "./Player";
 import StatusChip from "./StatusChip";
-import { t } from "../i18n";
+import { reminderTitle, t } from "../i18n";
 
 /**
  * One reminder in a History list. Tapping opens Reminder Detail. Play is
@@ -24,13 +24,13 @@ export default function ReminderCard({ r }: { r: Reminder }) {
           type="button"
           onClick={() => navigate(`/reminders/${r.id}`)}
           className="flex min-w-0 flex-1 items-start gap-3 text-start"
-          aria-label={t("history.openDetails", { title: r.title })}
+          aria-label={t("history.openDetails", { title: reminderTitle(r.title) })}
         >
           <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${r.role === "sent" ? "bg-peach" : "bg-sage/30"}`}>
             {r.role === "sent" ? <ArrowUpRight className="h-5 w-5 text-orange-dark" /> : <ArrowDownLeft className="h-5 w-5 text-sage-ink" />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">{r.title}</span>
+            <span className="block truncate font-semibold">{reminderTitle(r.title)}</span>
             <span className="block truncate text-xs text-muted">
               {from} → {to}
             </span>
@@ -48,7 +48,7 @@ export default function ReminderCard({ r }: { r: Reminder }) {
             onClick={() => setOpen((v) => !v)}
             className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold"
             aria-expanded={open}
-            aria-label={open ? t("history.hideTitle", { title: r.title }) : t("history.playTitle", { title: r.title })}
+            aria-label={open ? t("history.hideTitle", { title: reminderTitle(r.title) }) : t("history.playTitle", { title: reminderTitle(r.title) })}
           >
             {open ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             {open ? t("common.hide") : t("common.play")}

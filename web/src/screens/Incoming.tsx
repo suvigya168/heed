@@ -13,7 +13,7 @@ import { SpeechSession, getRecognitionCtor, type SpeechLang } from "../lib/speec
 import { useAuth } from "../state/auth";
 import { flushSync } from "react-dom";
 import { useLive } from "../state/live";
-import { t } from "../i18n";
+import { reminderTitle, t } from "../i18n";
 
 type Result = "heeded" | "ignored" | "missed" | "ended";
 interface Session {
@@ -369,7 +369,7 @@ export default function Incoming() {
         </div>
         <h1 className="mt-6 text-3xl font-extrabold">{senderName}</h1>
         <p className="mt-1 text-muted">{t("in.scheduledVoice")}</p>
-        <p className="mt-4 text-lg font-semibold">{reminder.title}</p>
+        <p className="mt-4 text-lg font-semibold">{reminderTitle(reminder.title)}</p>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-sm">
           <Volume2 className="h-4 w-4" /> {t("in.message", { length: mmss(reminder.durationMs) })}
         </p>
@@ -436,7 +436,7 @@ export default function Incoming() {
           <p className="text-xs text-muted">{t("new.defaultTitle")}</p>
         </div>
       </header>
-      <p className="mt-5 rounded-full bg-surface px-4 py-2 text-center font-semibold">{reminder.title}</p>
+      <p className="mt-5 rounded-full bg-surface px-4 py-2 text-center font-semibold">{reminderTitle(reminder.title)}</p>
 
       <div className="mt-6 rounded-3xl border border-line bg-surface p-5">
         <Player
