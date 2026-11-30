@@ -9,6 +9,7 @@ import { ErrorNote, Spinner, TextField } from "../components/ui";
 import { clearDraft, emptyDraft, loadDraft, saveDraft, type Draft } from "../lib/draft";
 import { formatDuration, formatWhen, mmss } from "../lib/format";
 import { MIN_LEAD_MS, parseCommand, resolveWhen, type ContactOption, type PersonResult, type WhenResult } from "../lib/parser";
+import { useObjectUrl } from "../lib/objectUrl";
 import type { Recording } from "../lib/recorder";
 import { SpeechSession, getRecognitionCtor, type SpeechErrorKind, type SpeechLang } from "../lib/speech";
 import { langInfo, reminderTitle, t } from "../i18n";
@@ -395,6 +396,16 @@ function SayWhoAndWhen(props: {
 /* Screen                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The preview on Review & Schedule. It plays the recording from a URL of its own: the
+ * Recorder's preview URL is revoked when step 2 unmounts, so reusing it here fails.
+ */
+export function ReviewPlayer({ recording }: { recording: Recording }) {
+  const url = useObjectUrl(recording.blob);
+  if (!url) return null;
+  return <Player src={url} durationMs={recording.durationMs} requireFullListen={false} />;
+}
+
 export default function NewReminder() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -588,7 +599,7 @@ export default function NewReminder() {
             {recording && (
               <div>
                 <p className="mb-2 text-xs text-muted">{t("new.message", { length: mmss(recording.durationMs) })}</p>
-                <Player src={recording.url} durationMs={recording.durationMs} requireFullListen={false} />
+                <ReviewPlayer recording={recording} />
               </div>
             )}
             <TextField
