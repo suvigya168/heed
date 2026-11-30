@@ -35,5 +35,4 @@ COPY --from=web /build/web/dist ./public
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 8080
-VOLUME ["/data"]
 CMD ["node", "dist/index.js"]
