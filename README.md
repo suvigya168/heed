@@ -68,7 +68,8 @@ The app starts and shows its main screen with none of these set.
 
 | Variable | Purpose | If not set |
 |---|---|---|
-| `SMS_PROVIDER`, `SMS_API_KEY` | Reserved for a real SMS provider | Demo OTP mode (code shown on screen) |
+| `SMS_PROVIDER`, `SMS_API_KEY` | Reserved for a real SMS provider | Demo OTP mode (code shown on screen, except in production: see below) |
+| `DEMO_OTP_ON_SCREEN` | `true` shows the demo code on screen even when `NODE_ENV=production`. `docker-compose.yml` sets it for local use | In production, the demo code is not returned by the API or shown; it is printed in the server log only |
 | `VAPID_SUBJECT` | Contact (`mailto:` or `https:`) sent to push services | A placeholder `mailto:` address |
 | `DATA_DIR` | Where the database, audio and keys are stored | `/data` (the `heed-data` Docker volume) |
 | `PORT` | HTTP port inside the container | `8080` (docker-compose maps it to `localhost:8080`) |

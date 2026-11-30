@@ -38,7 +38,7 @@ export function authRoutes(ctx: AppContext): Router {
 
   /** Tells the UI which SMS mode is active so it never implies an SMS was sent. */
   r.get("/config", (_req, res) => {
-    res.json({ smsMode: ctx.sms.mode, smsStatus: ctx.sms.status });
+    res.json({ smsMode: ctx.sms.mode, smsStatus: ctx.sms.status, demoCodeOnScreen: ctx.sms.mode === "demo" && ctx.sms.codeOnScreen === true });
   });
 
   r.post(
@@ -64,8 +64,10 @@ export function authRoutes(ctx: AppContext): Router {
       const base = { phone, expiresAt: issued.expiresAt, resendAt: issued.resendAt, serverNow: ctx.now() };
 
       if (ctx.sms.mode === "demo") {
-        // Demo mode only: the code is returned because no SMS exists to carry it.
-        return res.json({ ...base, delivery: "demo", demoCode: issued.code, message: "DEMO MODE: no SMS was sent" });
+        // Demo mode only: the code is returned because no SMS exists to carry it, except in
+        // production, where it stays in the server log and never reaches the client.
+        if (ctx.sms.codeOnScreen) return res.json({ ...base, delivery: "demo", demoCode: issued.code, message: "DEMO MODE: no SMS was sent" });
+        return res.json({ ...base, delivery: "demo", message: "DEMO MODE: no SMS was sent. The code is in the server log." });
       }
       if (sent.status === "sent") {
         return res.json({ ...base, delivery: "sms", message: "Code sent by SMS." });

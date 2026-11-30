@@ -10,6 +10,10 @@ services:
       SMS_API_KEY: ${SMS_API_KEY:-}
       # Optional contact for push services (mailto: or https:). Empty = placeholder.
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # The image runs with NODE_ENV=production, which keeps the demo code off the screen
+      # (it stays in the server log). Locally we opt back in, so docker compose up stays usable.
+      # Hosted deployments (Railway) do not use this file, so the code stays hidden there.
+      DEMO_OTP_ON_SCREEN: ${DEMO_OTP_ON_SCREEN:-true}
     volumes:
       - heed-data:/data
     restart: unless-stopped

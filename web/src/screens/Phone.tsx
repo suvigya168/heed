@@ -13,11 +13,11 @@ export default function Phone() {
   const [number, setNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sms, setSms] = useState<{ smsMode: SmsMode; smsStatus: string } | null>(null);
+  const [sms, setSms] = useState<{ smsMode: SmsMode; smsStatus: string; demoCodeOnScreen?: boolean } | null>(null);
   const [smsError, setSmsError] = useState(false);
 
   useEffect(() => {
-    api<{ smsMode: SmsMode; smsStatus: string }>("/auth/config")
+    api<{ smsMode: SmsMode; smsStatus: string; demoCodeOnScreen?: boolean }>("/auth/config")
       .then(setSms)
       .catch(() => setSmsError(true));
   }, []);
@@ -80,7 +80,7 @@ export default function Phone() {
         <div className="mt-4 space-y-3">
           {sms?.smsMode === "demo" && (
             <p className="rounded-xl bg-peach/60 px-3 py-2 text-sm">
-              {t("phone.demoNote")}
+              {t(sms.demoCodeOnScreen === false ? "phone.demoNoteLog" : "phone.demoNote")}
             </p>
           )}
           {blocked && <ErrorNote>{t("phone.notConfigured")}</ErrorNote>}

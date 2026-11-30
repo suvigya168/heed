@@ -110,6 +110,12 @@ export default function Otp() {
           </DemoBanner>
         </div>
       )}
+      {/* In production the server keeps the demo code in its log and never sends it here. */}
+      {pending.delivery === "demo" && !pending.demoCode && (
+        <div className="mt-4">
+          <DemoBanner>{t("otp.demoInLog")}</DemoBanner>
+        </div>
+      )}
 
       <form className="mt-6 flex flex-1 flex-col" onSubmit={onSubmit}>
         <label htmlFor="otp" className="block">
