@@ -22,6 +22,7 @@ tmp/
 # Environment and local settings
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store
 .claude/settings.local.json
