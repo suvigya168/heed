@@ -46,7 +46,7 @@ export default function LiveWave() {
 
   return (
     <svg viewBox={`0 0 ${N * GAP} ${H}`} width={N * GAP} height={H} aria-hidden="true" className="block">
-      <path ref={path} d={barsPath(BASE, GAP, H)} stroke="var(--orange)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <path ref={path} d={barsPath(BASE, GAP, H)} stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" fill="none" />
     </svg>
   );
 }

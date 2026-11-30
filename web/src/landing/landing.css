@@ -1,6 +1,29 @@
+/* Hallmark · shape: Pinned story · genre: editorial · theme: brand (the app's ivory, charcoal and orange tokens, Instrument Serif display, the app's sans body) · job: sign up · hero: Settled, a centred serif headline over a hand-drawn line · nav: charcoal pill, centred, sticky · footer: the logo over the nav links, one line · imagery: the product (the app's own screens, built) · signature: one phone that rises, untilts and zooms while a reminder travels from a voice to Heeded
+ * axes: ivory/serif/orange · posture: centred · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the brief fixes the section order, so the variety lives in each band's composition (pinned stage, charcoal band, numbered cards, tabbed FAQ) */
+/* Hallmark · answered F8 · four scroll-linked moves (the story, the hero drift, the band parallax, the card rise): the user's brief asks for each, with a rAF scroll fallback */
+/* Hallmark · note 38i · the hero, band, story and points headings carry an italic accent line, as the user's brief specifies: a whole line set in the serif italic (a styled span, not emphasis), never one italic word */
+/* Hallmark · waive 47b · the phone frame and notch are drawn · the user's brief asks for phone mockups showing the app's own screens, built live so the scroll story can animate them */
+
 /* ---- Landing page (logged-out "/") ----
-   Editorial: ivory paper, a serif display face, 1 px hairlines, orange only as
-   an accent. Motion lives in landing-motion.css. */
+   Editorial: ivory paper, a serif display face, 1 px hairlines, orange only as an
+   accent (the full stops, the underlines, the primary buttons, Accept inside the
+   phones). Motion lives in landing-motion.css and story.css. */
+
+:root {
+  /* Fixed values from the app's palette, for surfaces that stay dark in both themes. */
+  --landing-charcoal: #0e0e0e; /* the brand Charcoal, the light theme's --ink */
+  --landing-cream: #f3ede6; /* the dark theme's --ink, and the logo's letters */
+  --landing-cream-muted: #a8a098; /* the dark theme's --muted */
+  --landing-cream-hair: rgb(243 237 230 / 0.16);
+  --landing-shadow: 0 14px 30px -18px rgb(14 14 14 / 0.28);
+  --landing-phone-shadow: 0 30px 60px -32px rgb(0 0 0 / 0.5);
+}
+
+html:has(.landing),
+body:has(.landing) {
+  overflow-x: clip;
+}
 
 @font-face {
   font-family: "Instrument Serif";
@@ -20,10 +43,7 @@
 .landing {
   --serif: "Instrument Serif", Georgia, "Nirmala UI", "Noto Serif", serif;
   --hair: color-mix(in srgb, var(--ink) 12%, transparent);
-  --band: #1b1917; /* the charcoal band (fixed: it stays dark in both themes) */
-  --band-ink: #f3ede6;
-  --band-muted: #b5ada4;
-  --band-hair: rgb(243 237 230 / 0.14);
+  --line-ink: color-mix(in srgb, var(--ink) 45%, transparent);
   --dir: 1;
   background: var(--paper);
   color: var(--ink);
@@ -37,6 +57,8 @@
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 .landing .serif em {
   font-style: italic;
@@ -45,18 +67,21 @@
   color: var(--orange);
   font-style: normal;
 }
-.landing .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
 .landing .underline-accent {
   display: block;
-  width: 72px;
+  width: 56px;
   height: 2px;
+  margin-top: 20px;
   border-radius: 2px;
   background: var(--orange);
+}
+.landing .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .landing .wrap {
@@ -72,18 +97,36 @@
   }
 }
 .landing .section {
-  padding-block: 88px;
+  padding-block: 96px;
 }
 @media (min-width: 1024px) {
   .landing .section {
-    padding-block: 140px;
+    padding-block: 144px;
   }
 }
 .landing section[id] {
   scroll-margin-top: 96px;
 }
+/* Hairlines between sections, never a change of background (the charcoal band is the one exception). */
+.landing main > section + section:not(.band) {
+  border-top: 1px solid var(--hair);
+}
+.landing .section-title {
+  margin: 0;
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1.02;
+}
 
-/* Buttons */
+/* Focus rings: visible in both themes, instant. */
+.landing a:focus-visible,
+.landing button:focus-visible,
+.landing select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* ---- Buttons ---- */
 .landing .btn {
   display: inline-flex;
   align-items: center;
@@ -96,7 +139,14 @@
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--motion-base) ease-out, color var(--motion-base) ease-out, border-color var(--motion-base) ease-out;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+.landing .btn:active {
+  transform: scale(0.97);
 }
 .landing .btn-primary {
   background: var(--accent);
@@ -106,21 +156,50 @@
 .landing .btn-primary:hover {
   background: var(--orange-ink);
 }
+.landing .btn:disabled {
+  cursor: not-allowed;
+  background: var(--line);
+  color: var(--muted);
+  border-color: var(--line);
+}
 .landing .btn-outline {
   background: transparent;
   color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border: 1px solid var(--line-ink);
 }
 .landing .btn-outline:hover {
   border-color: var(--ink);
+  background: var(--hair);
 }
 .landing .btn-sm {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   font-size: 0.9375rem;
 }
 
-/* Nav pill */
+/* ---- The logo: the supplied file, with clear space equal to the height of its "h" ----
+   In the 108 x 56 file the "h" is 27 units tall, and the glyphs sit 17 units from the
+   top, 12 from the bottom, 12 from the left and 3 from the right. The margins top
+   each side up to 27 units, at any rendered height. The file is never mirrored, so
+   the margins are physical (left and right), also in Urdu. */
+.landing .logo-mark {
+  --h: 40px;
+  display: block;
+  height: var(--h);
+  width: auto;
+  margin: calc(var(--h) * 10 / 56) calc(var(--h) * 24 / 56) calc(var(--h) * 15 / 56) calc(var(--h) * 15 / 56);
+}
+.landing .logo-dark-only {
+  display: none;
+}
+:root[data-theme="dark"] .landing .logo-light-only {
+  display: none;
+}
+:root[data-theme="dark"] .landing .logo-dark-only {
+  display: block;
+}
+
+/* ---- Nav: a charcoal pill, centred and sticky ---- */
 .landing .nav {
   position: sticky;
   top: 12px;
@@ -128,74 +207,129 @@
   padding-inline: 12px;
 }
 .landing .nav-pill {
-  max-width: 1120px;
+  position: relative;
+  max-width: 1080px;
   margin: 12px auto 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 16px;
-  padding: 6px 6px 6px 20px;
-  border: 1px solid var(--hair);
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 16px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--landing-cream-hair);
+  background: var(--landing-charcoal);
+  color: var(--landing-cream);
 }
-[dir="rtl"] .landing .nav-pill {
-  padding: 6px 20px 6px 6px;
+.landing .nav-pill .logo-mark {
+  --h: 36px;
+}
+.landing .nav-logo {
+  display: block;
+  flex: none;
+  border-radius: 999px;
 }
 .landing .nav-links {
-  order: 3;
-  flex-basis: 100%;
+  display: none;
+  gap: 28px;
+  font-size: 0.9375rem;
+}
+.landing .nav-links a,
+.landing .nav-menu a {
+  color: var(--landing-cream-muted);
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+.landing .nav-links a:hover,
+.landing .nav-menu a:hover {
+  color: var(--landing-cream);
+}
+.landing .nav-end {
   display: flex;
-  justify-content: space-between;
-  padding: 0 8px 4px;
-  font-size: 0.875rem;
+  align-items: center;
+  gap: 8px;
 }
-.landing .nav-links a {
-  color: var(--ink);
-  text-decoration: none;
-  padding: 8px 2px;
-  border-radius: 8px;
-  transition: color var(--motion-base) ease-out;
+.landing .nav-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--landing-cream-hair);
+  background: transparent;
+  color: var(--landing-cream);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
-.landing .nav-links a:hover {
-  color: var(--orange-ink);
+.landing .nav-menu-btn:hover {
+  background: var(--landing-cream-hair);
 }
-@media (min-width: 900px) {
-  .landing .nav-pill {
-    flex-wrap: nowrap;
-    border-radius: 999px;
-  }
+.landing .nav-pill :focus-visible {
+  outline-color: var(--landing-cream);
+}
+.landing .nav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 16px;
+  border-radius: 24px;
+  border: 1px solid var(--landing-cream-hair);
+  background: var(--landing-charcoal);
+}
+.landing .nav-menu[hidden] {
+  display: none;
+}
+.landing .nav-menu a {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--landing-cream-hair);
+  font-size: 1.0625rem;
+}
+.landing .nav-menu-lang {
+  padding-top: 16px;
+}
+.landing .nav-menu-lang label {
+  color: var(--ink); /* the select is a light pill; keep its text dark on the charcoal menu */
+}
+@media (min-width: 1024px) {
   .landing .nav-links {
-    order: 0;
-    flex-basis: auto;
-    gap: 36px;
-    padding: 0;
-    font-size: 0.9375rem;
+    display: flex;
   }
-}
-.landing .logo {
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  line-height: 1;
-  color: var(--ink);
-  text-decoration: none;
+  .landing .nav-menu-btn,
+  .landing .nav-menu {
+    display: none;
+  }
 }
 
-/* Cards */
+/* ---- Cards: 24 px radius, ivory, a hairline, a soft shadow only on hover ---- */
 .landing .card {
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--hair);
-  border-radius: 22px;
-  box-shadow: 0 1px 2px rgb(14 14 14 / 0.04);
-  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base) ease-out;
+  border-radius: 24px;
 }
-@media (hover: hover) and (min-width: 1024px) {
+.landing .card.lift {
+  position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing .card.lift {
+    transition: transform 150ms ease-out;
+  }
   .landing .card.lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -12px rgb(14 14 14 / 0.18);
+    transform: translate3d(0, -2px, 0);
+  }
+  .landing .card.lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--landing-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-out;
+  }
+  .landing .card.lift:hover::after {
+    opacity: 1;
   }
 }
 
@@ -204,41 +338,45 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   font-size: 0.75rem;
   font-weight: 600;
+  border: 1px solid var(--hair);
+}
+.landing .chip-on {
+  border-color: var(--ink);
 }
 
-/* Hero */
+/* ---- Hero ---- */
 .landing .hero {
-  padding-top: 72px;
-  padding-bottom: 72px;
+  padding-top: 64px;
+  padding-bottom: 56px;
   text-align: center;
 }
-.landing .hero h1 {
+.landing .hero-title {
   margin: 0;
-  font-size: clamp(3rem, 8.4vw, 7.25rem);
+  font-size: clamp(3rem, 8vw, 7rem);
   line-height: 0.98;
 }
 .landing .hero-sub {
-  margin: 28px auto 0;
-  max-width: 34rem;
+  margin: 24px auto 0;
+  max-width: 38rem;
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--muted);
 }
 .landing .hero-ctas {
-  margin-top: 32px;
+  margin-top: 28px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
 }
 
-/* The thin line across the lower hero */
+/* The thin curved line under the headline */
 .landing .hero-line {
   position: relative;
-  margin-top: 64px;
+  margin-top: 56px;
   height: 200px;
 }
 .landing .hero-line svg.line {
@@ -252,56 +390,244 @@
   position: absolute;
   top: 50%;
 }
+.landing .hero-mic {
+  inset-inline-start: max(106px, 16%);
+  transform: translate(calc(-50% * var(--dir)), -50%);
+}
+.landing .hero-arc {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  margin-left: -124px;
+  transform: scale(0.82);
+  transform-origin: 50% 100%;
+}
+.landing .hero-pill {
+  display: none;
+  inset-inline-start: 20%;
+  transform: translateY(-58%);
+}
+.landing .hero-live {
+  inset-inline-start: 70%;
+  transform: translate(calc(-50% * var(--dir)), -50%);
+}
+.landing .hero-live-bg {
+  display: block;
+  padding: 0 12px;
+  background: var(--paper);
+}
+.landing .hero-card {
+  display: none;
+  inset-inline-start: 60%;
+  width: min(300px, 32vw);
+  transform: translateY(-64%);
+}
+.landing .hero-card-mobile {
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  .landing .hero-mic {
+    inset-inline-start: max(140px, 11%);
+  }
+  .landing .hero-live {
+    inset-inline-start: 46%;
+  }
+  .landing .hero-arc {
+    transform: none;
+  }
+  .landing .hero-card {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .landing .hero-pill {
+    display: block;
+  }
+  .landing .hero-card {
+    inset-inline-start: 64%;
+    width: min(300px, 26vw);
+  }
+  .landing .hero-card-mobile {
+    display: none;
+  }
+}
+[dir="rtl"] .landing .hero-line svg.line {
+  transform: scaleX(-1);
+}
 .landing .mic-btn {
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: var(--peach);
-  color: var(--orange-ink);
+  background: var(--ink);
+  color: var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.landing .mic-btn-lg {
+  width: 120px;
+  height: 120px;
 }
 .landing .wave-pill {
   display: flex;
   align-items: center;
   height: 52px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 999px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--paper);
 }
-.landing .check-dot {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--orange);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+/* ---- Story heading ---- */
+.landing .story-head {
+  padding-top: 96px;
+}
+@media (min-width: 1024px) {
+  .landing .story-head {
+    padding-top: 144px;
+  }
 }
 
-/* Feature row */
-.landing .features {
+/* ---- Charcoal band ---- */
+.landing .band {
+  background: var(--landing-charcoal);
+  color: var(--landing-cream);
+  border-block: 1px solid var(--landing-cream-hair);
+}
+.landing .band-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-block: 1px solid var(--hair);
+  gap: 64px;
+  align-items: center;
 }
-.landing .features > * + * {
-  border-top: 1px solid var(--hair);
+@media (min-width: 1024px) {
+  .landing .band-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
 }
-@media (min-width: 900px) {
-  .landing .features {
+.landing .band-title {
+  margin: 0;
+  font-size: clamp(2.75rem, 5.6vw, 4.75rem);
+  line-height: 1.02;
+}
+.landing .band-italic {
+  display: block;
+  margin-top: 8px;
+  color: var(--landing-cream-muted);
+}
+.landing .band-phones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+@media (min-width: 640px) {
+  .landing .band-phones {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .landing .band-phone-b {
+    margin-top: 64px;
+  }
+}
+
+/* ---- Three points ---- */
+.landing .points-grid {
+  display: grid;
+  gap: 48px;
+}
+@media (min-width: 1200px) {
+  .landing .points-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    align-items: center;
+  }
+}
+.landing .points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .landing .points {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .landing .features > * + * {
-    border-top: 0;
-    border-inline-start: 1px solid var(--hair);
-  }
+}
+.landing .point {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+}
+.landing .point-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.landing .point-title {
+  margin: 8px 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.landing .point-body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.landing .point-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
 }
 
-/* FAQ */
+/* ---- FAQ ---- */
+.landing .faq-grid {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .landing .faq-grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 80px;
+  }
+}
+.landing .faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  border-bottom: 1px solid var(--hair);
+}
+.landing .faq-tab {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 12px 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 150ms ease-out;
+}
+.landing .faq-tab:hover {
+  color: var(--ink);
+}
+.landing .faq-tab[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.landing .faq-tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.landing .faq-row {
+  border-bottom: 1px solid var(--hair);
+}
 .landing .faq-q {
   all: unset;
   box-sizing: border-box;
@@ -333,31 +659,88 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--motion-base) var(--ease-out);
+  transition: transform 240ms var(--ease-out);
 }
 .landing .faq-q[aria-expanded="true"] .faq-icon {
   transform: rotate(45deg);
 }
-
-/* Charcoal band */
-.landing .band {
-  background: var(--band);
-  color: var(--band-ink);
+.landing .faq-a {
+  margin: 0;
+  max-width: 38rem;
+  padding-bottom: 24px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted);
 }
-.landing .band :focus-visible {
-  outline-color: #f2a86e;
+
+/* ---- Closing ---- */
+.landing .closing-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  text-align: center;
+}
+.landing .closing-title {
+  margin: 0;
+  max-width: 15ch;
+  font-size: clamp(2.75rem, 6vw, 5.25rem);
+  line-height: 1.02;
 }
 
-/* Phone mockups: the app's own screen styles, drawn in HTML */
+/* ---- Footer ---- */
+.landing .footer {
+  border-top: 1px solid var(--hair);
+  padding-block: 32px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.landing .footer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.landing .footer-meta {
+  margin-top: 16px;
+}
+.landing .footer .logo-mark {
+  --h: 44px;
+}
+.landing .footer-logo {
+  align-self: flex-start;
+  border-radius: 12px;
+}
+.landing .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.landing .footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+.landing .footer-links a:hover {
+  color: var(--ink);
+}
+@media (min-width: 768px) {
+  .landing .footer-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ---- Phone mockups: the app's own screens, drawn in HTML ---- */
 .landing .phone {
   position: relative;
   width: 260px;
   height: 540px;
   box-sizing: border-box;
-  padding: 9px;
+  padding: 8px;
   border-radius: 42px;
-  background: #0e0d0c;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  background: var(--landing-charcoal);
+  box-shadow: var(--landing-phone-shadow);
   flex: none;
 }
 .landing .phone-screen {
@@ -372,15 +755,10 @@
   position: absolute;
   top: 10px;
   left: 50%;
-  width: 76px;
-  height: 22px;
-  margin-left: -38px;
+  width: 80px;
+  height: 24px;
+  margin-left: -40px;
   border-radius: 999px;
-  background: #0e0d0c;
+  background: var(--landing-charcoal);
   z-index: 2;
-}
-
-/* In right-to-left languages the hero line mirrors, so its rise meets the check mark. */
-[dir="rtl"] .landing .hero-line svg.line {
-  transform: scaleX(-1);
 }

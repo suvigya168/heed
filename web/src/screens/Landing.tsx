@@ -1,9 +1,9 @@
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, CalendarClock, Check, CircleCheck, History as HistoryIcon, Mic, Plus } from "lucide-react";
+import { ArrowRight, Menu, Mic, Plus, X } from "lucide-react";
 import { LanguageSelect } from "../components/LanguagePicker";
 import { t, type Key } from "../i18n";
-import { IncomingScreen, Phone, PlaybackScreen, ReminderCardMock, Waveform } from "../landing/parts";
+import { IncomingScreen, LOGO, Logo, Phone, PlaybackScreen, ReminderCardMock, Waveform } from "../landing/parts";
 import LiveWave from "../landing/LiveWave";
 import Story from "../landing/Story";
 import { useScrub } from "../landing/scrub";
@@ -13,76 +13,133 @@ import "../landing/landing-motion.css";
 /** Where "Get started" leads: the existing sign-up flow, unchanged. */
 export const SIGNUP_PATH = "/setup/permissions";
 
-/** In-page nav targets, in nav order. */
-export const NAV: { id: string; key: Key }[] = [
-  { id: "product", key: "landing.nav.product" },
-  { id: "how", key: "landing.nav.how" },
-  { id: "families", key: "landing.nav.families" },
-  { id: "faq", key: "landing.nav.faq" },
+export { LOGO };
+
+export type FaqTab = "families" | "clinics";
+
+/** In-page nav, in order. Two links open the FAQ on a given tab. */
+export const NAV: { id: string; key: Key; target: string; tab?: FaqTab }[] = [
+  { id: "nav-product", key: "landing.nav.product", target: "product" },
+  { id: "nav-how", key: "landing.nav.how", target: "how" },
+  { id: "nav-families", key: "landing.nav.families", target: "faq", tab: "families" },
+  { id: "nav-clinics", key: "landing.nav.clinics", target: "faq", tab: "clinics" },
+  { id: "nav-faq", key: "landing.nav.faq", target: "faq" },
 ];
+
+export const FAQ: Record<FaqTab, [Key, Key][]> = {
+  families: [
+    ["landing.faq.q1", "landing.faq.a1"],
+    ["landing.faq.q2", "landing.faq.a2"],
+    ["landing.faq.q3", "landing.faq.a3"],
+  ],
+  clinics: [
+    ["landing.faq.q4", "landing.faq.a4"],
+    ["landing.faq.q5", "landing.faq.a5"],
+    ["landing.faq.q6", "landing.faq.a6"],
+  ],
+};
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Scrolls to a section, smoothly unless the visitor asked for less motion. */
-function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  e.preventDefault();
-  el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
-  history.replaceState(null, "", `#${id}`);
+/**
+ * Scrolls to a section after the next paint (so a tab switch has rendered). Short hops are smooth;
+ * a long one (past the 700vh story) jumps, so the story does not race past. Reduced motion always jumps.
+ */
+function scrollToId(id: string) {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const far = Math.abs(el.getBoundingClientRect().top) > window.innerHeight * 3;
+    el.scrollIntoView({ behavior: reducedMotion() || far ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", `#${id}`);
+  });
 }
 
-/** A serif headline: plain text, then an italic accent, then the orange full stop. */
-function Headline({ plain, accent, as: Tag = "h2", className = "" }: { plain?: ReactNode; accent: ReactNode; as?: "h1" | "h2"; className?: string }) {
+function NavLinks({ go, className = "" }: { go: (e: MouseEvent<HTMLAnchorElement>, n: (typeof NAV)[number]) => void; className?: string }) {
   return (
-    <Tag className={`serif m-0 ${className}`}>
-      {plain}
-      {plain ? " " : null}
-      <em>{accent}</em>
-      <span className="stop">{t("landing.stop")}</span>
-    </Tag>
+    <>
+      {NAV.map((n) => (
+        <a key={n.id} href={`#${n.target}`} data-nav={n.id} className={className} onClick={(e) => go(e, n)}>
+          {t(n.key)}
+        </a>
+      ))}
+    </>
   );
 }
 
-function NavBar({ onStart }: { onStart: () => void }) {
+function NavBar({ onStart, go }: { onStart: () => void; go: (e: MouseEvent<HTMLAnchorElement>, n: (typeof NAV)[number]) => void }) {
+  const [open, setOpen] = useState(false);
+  const pick = (e: MouseEvent<HTMLAnchorElement>, n: (typeof NAV)[number]) => {
+    setOpen(false);
+    go(e, n);
+  };
   return (
     <header className="nav">
-      <nav className="nav-pill" aria-label={t("landing.navLabel")}>
-        <a href="#top" className="logo" onClick={(e) => jump(e, "top")} dir="ltr" aria-label="heed">
-          heed<span className="stop">.</span>
+      <nav className={`nav-pill ${open ? "is-open" : ""}`} aria-label={t("landing.navLabel")}>
+        <a href="#product" className="nav-logo" onClick={(e) => pick(e, NAV[0])}>
+          <Logo on="charcoal" />
         </a>
         <div className="nav-links">
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} onClick={(e) => jump(e, n.id)}>
-              {t(n.key)}
-            </a>
-          ))}
+          <NavLinks go={pick} />
         </div>
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <LanguageSelect />
-          </div>
+        <div className="nav-end">
           <button type="button" className="btn btn-primary btn-sm" onClick={onStart}>
             {t("landing.cta")}
           </button>
+          <button
+            type="button"
+            className="nav-menu-btn"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            aria-label={open ? t("landing.menu.close") : t("landing.menu.open")}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" strokeWidth={1.6} /> : <Menu className="h-5 w-5" strokeWidth={1.6} />}
+          </button>
+        </div>
+        <div id="nav-menu" className="nav-menu" hidden={!open}>
+          <NavLinks go={pick} />
+          <div className="nav-menu-lang">
+            <LanguageSelect />
+          </div>
         </div>
       </nav>
     </header>
   );
 }
 
-function Hero({ onStart }: { onStart: () => void }) {
+/** One line of the headline, split into words that rise in one after another (60 ms apart). */
+function Words({ text, from, stop = false }: { text: string; from: number; stop?: boolean }) {
+  const words = text.split(" ");
   return (
-    <section id="top" className="hero" data-scrub="exit-crossing">
+    <>
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span className="rise-word" style={{ ["--i" as string]: from + i }}>
+            {w}
+            {stop && i === words.length - 1 ? <span className="stop">{t("landing.stop")}</span> : null}
+          </span>
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function Hero({ onStart }: { onStart: () => void }) {
+  const line1 = t("landing.hero.line1");
+  return (
+    <section id="product" className="hero" data-scrub="exit-crossing">
       <div className="wrap">
-        <h1 className="serif m-0">
-          <span className="block">{t("landing.hero.line1")}</span>
-          <em className="block">
-            {t("landing.hero.line2")}
-            <span className="stop">{t("landing.stop")}</span>
-          </em>
+        <h1 className="serif hero-title">
+          <span className="block">
+            <Words text={line1} from={0} />
+          </span>
+          <span className="block italic">
+            <Words text={t("landing.hero.line2")} from={line1.split(" ").length} stop />
+          </span>
         </h1>
         <p className="hero-sub">{t("landing.hero.sub")}</p>
         <div className="hero-ctas">
@@ -90,31 +147,37 @@ function Hero({ onStart }: { onStart: () => void }) {
             {t("landing.cta")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </button>
-          <a href="#how" className="btn btn-outline" onClick={(e) => jump(e, "how")}>
+          <a
+            href="#how"
+            className="btn btn-outline"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToId("how");
+            }}
+          >
             {t("landing.seeHow")}
           </a>
         </div>
       </div>
 
-      {/* The thin line across the lower hero. It continues into the story below. */}
+      {/* The thin curved line under the headline: mic, waveform pill, live waveform, scheduled card. */}
       <div className="hero-line hero-drift-line">
         <svg className="line" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
           <path
             className="draw-in"
             pathLength={1}
-            d="M0 100 H570 C590 100 595 118 610 118 S630 100 640 100 H860 C890 100 905 70 940 70 S985 100 1000 100"
+            d="M0 104 C 90 104 120 86 190 86 S 300 104 380 104 H 560 C 620 104 640 120 700 120 S 820 96 1000 96"
             fill="none"
-            stroke="color-mix(in srgb, var(--ink) 55%, transparent)"
+            stroke="var(--line-ink)"
             strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
 
-        {/* mic with the curved spoken caption */}
-        <div className="on-line" style={{ insetInlineStart: "11%", transform: "translate(calc(-50% * var(--dir)), -50%)" }}>
-          <svg className="absolute -top-[118px] left-1/2 hidden -translate-x-1/2 md:block" width="230" height="120" viewBox="0 0 230 120" aria-hidden="true">
-            <path id="hero-arc" d="M20 112 A 95 95 0 0 1 210 112" fill="none" />
-            <text className="serif" fontSize="19" fill="var(--ink)" letterSpacing="1">
+        <div className="on-line hero-mic" aria-hidden="true">
+          <svg className="hero-arc" width="248" height="120" viewBox="0 0 248 120">
+            <path id="hero-arc" d="M21 112 A 103 103 0 0 1 227 112" fill="none" />
+            <text className="serif" fontSize="19" fill="var(--ink)" direction="ltr">
               <textPath href="#hero-arc" startOffset="50%" textAnchor="middle">
                 “{t("landing.hero.phrase")}”
               </textPath>
@@ -122,45 +185,30 @@ function Hero({ onStart }: { onStart: () => void }) {
           </svg>
           <span className="mic-btn">
             <Mic className="h-6 w-6" strokeWidth={1.7} />
-            <span className="sr-only">{t("landing.hero.phrase")}</span>
           </span>
         </div>
+        <p className="sr-only">“{t("landing.hero.phrase")}”</p>
 
-        {/* waveform pill */}
-        <div className="on-line hidden md:block" style={{ insetInlineStart: "24%", transform: "translateY(-50%)" }} aria-hidden="true">
+        <div className="on-line hero-pill" aria-hidden="true">
           <span className="wave-pill" dir="ltr">
             <Waveform n={12} gap={7} height={24} stroke={2.4} seed={3} />
           </span>
         </div>
 
-        {/* live waveform, then dots */}
-        <div className="on-line flex items-center gap-3" style={{ insetInlineStart: "clamp(96px, 44%, 44%)", transform: "translate(calc(-50% * var(--dir)), -50%)" }} aria-hidden="true">
-          <span className="bg-ivory px-2" dir="ltr">
+        <div className="on-line hero-live" aria-hidden="true">
+          <span className="hero-live-bg" dir="ltr">
             <LiveWave />
           </span>
-          <span className="hidden gap-1.5 bg-ivory px-1 md:flex">
-            <i className="h-1 w-1 rounded-full bg-charcoal" />
-            <i className="h-1 w-1 rounded-full bg-charcoal" />
-            <i className="h-1 w-1 rounded-full bg-charcoal" />
-          </span>
         </div>
 
-        {/* scheduled card */}
-        <div className="hero-card on-line hidden md:block" style={{ insetInlineStart: "64%", width: "min(300px, 24vw)", transform: "translateY(-62%) rotate(calc(-2deg * var(--dir)))" }}>
+        <div className="on-line hero-card">
           <ReminderCardMock />
-        </div>
-
-        {/* check mark at the far right */}
-        <div className="on-line" style={{ insetInlineStart: "94%", top: "35%", transform: "translate(calc(-50% * var(--dir)), -50%)" }} aria-hidden="true">
-          <span className="check-dot">
-            <Check className="h-5 w-5" strokeWidth={2.4} />
-          </span>
         </div>
       </div>
 
       {/* On phones the card sits under the line. */}
-      <div className="wrap md:hidden">
-        <ReminderCardMock className="mx-auto mt-2 max-w-sm" />
+      <div className="wrap hero-card-mobile">
+        <ReminderCardMock className="mx-auto max-w-sm" />
       </div>
     </section>
   );
@@ -168,24 +216,24 @@ function Hero({ onStart }: { onStart: () => void }) {
 
 function DarkBand() {
   return (
-    <section id="product" className="band section" data-scrub="cover">
-      <div className="wrap grid items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <section className="band section" data-scrub="cover" aria-labelledby="band-title">
+      <div className="wrap band-grid">
         <div>
-          <h2 className="serif m-0 text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.02]">
+          <h2 id="band-title" className="serif band-title">
             {t("landing.band.title")}
             <span className="stop">{t("landing.stop")}</span>
-            <em className="mt-2 block" style={{ color: "var(--band-ink)" }}>
+            <span className="band-italic italic">
               {t("landing.band.italic")}
               <span className="stop">{t("landing.stop")}</span>
-            </em>
+            </span>
           </h2>
-          <span className="underline-accent mt-6" />
+          <span className="underline-accent" />
         </div>
-        <div className="band-phones flex flex-col items-center gap-8 sm:flex-row sm:items-start sm:justify-center">
+        <div className="band-phones">
           <Phone className="band-phone-a">
             <IncomingScreen />
           </Phone>
-          <Phone className="band-phone-b sm:mt-16">
+          <Phone className="band-phone-b">
             <PlaybackScreen />
           </Phone>
         </div>
@@ -194,41 +242,36 @@ function DarkBand() {
   );
 }
 
-const STEPS: { title: Key; body: Key; icon: ReactNode }[] = [
-  { title: "landing.simple.s1.title", body: "landing.simple.s1.body", icon: <Mic className="h-6 w-6" strokeWidth={1.4} /> },
-  { title: "landing.simple.s2.title", body: "landing.simple.s2.body", icon: <Waveform n={7} gap={5} height={22} stroke={2} seed={4} /> },
-  { title: "landing.simple.s3.title", body: "landing.simple.s3.body", icon: <CircleCheck className="h-6 w-6" strokeWidth={1.4} /> },
+const POINTS: { title: Key; body: Key }[] = [
+  { title: "landing.simple.s1.title", body: "landing.simple.s1.body" },
+  { title: "landing.simple.s2.title", body: "landing.simple.s2.body" },
+  { title: "landing.simple.s3.title", body: "landing.simple.s3.body" },
 ];
 
-function Simple() {
+function Points() {
   return (
-    <section id="how" className="section" data-scrub="enter">
-      <div className="wrap grid gap-12 xl:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] xl:items-center">
+    <section id="points" className="section" data-scrub="enter" aria-labelledby="points-title">
+      <div className="wrap points-grid">
         <div>
-          <h2 className="serif m-0 text-[clamp(2.75rem,5vw,4rem)] leading-[1.02]">
+          <h2 id="points-title" className="serif section-title">
             <span className="block">{t("landing.simple.title1")}</span>
-            <em>{t("landing.simple.title2")}</em>
+            <span className="italic">{t("landing.simple.title2")}</span>
             <span className="stop">{t("landing.stop")}</span>
           </h2>
-          <span className="underline-accent mt-5" />
+          <span className="underline-accent" />
         </div>
-        <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className={`card lift simple-card simple-card-${i + 1} flex flex-col gap-3 p-6`}>
-              <div className="flex items-start justify-between gap-3">
-                <span className="serif flex h-9 w-9 items-center justify-center rounded-full bg-peach text-lg text-orange-dark" dir="ltr">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-orange-dark" aria-hidden="true">
-                  {s.icon}
-                </span>
-              </div>
-              <h3 className="m-0 mt-2 text-lg font-semibold">{t(s.title)}</h3>
-              <p className="m-0 text-sm leading-relaxed text-muted">{t(s.body)}</p>
+        <ol className="points">
+          {POINTS.map((s, i) => (
+            <li key={s.title} className={`card lift point point-${i + 1}`}>
+              <span className="point-num serif" dir="ltr">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="point-title">{t(s.title)}</h3>
+              <p className="point-body">{t(s.body)}</p>
               {i === 0 && (
-                <div className="mt-1 flex gap-2" aria-hidden="true">
-                  <span className="chip bg-peach text-orange-dark">English</span>
-                  <span className="chip border border-line" lang="hi">
+                <div className="point-chips">
+                  <span className="chip chip-on">English</span>
+                  <span className="chip" lang="hi">
                     हिंदी
                   </span>
                 </div>
@@ -241,70 +284,71 @@ function Simple() {
   );
 }
 
-const FEATURES: { title: Key; body: Key; icon: ReactNode }[] = [
-  { title: "landing.feature.f1.title", body: "landing.feature.f1.body", icon: <CalendarClock className="h-7 w-7" strokeWidth={1.3} /> },
-  { title: "landing.feature.f2.title", body: "landing.feature.f2.body", icon: <CircleCheck className="h-7 w-7" strokeWidth={1.3} /> },
-  { title: "landing.feature.f3.title", body: "landing.feature.f3.body", icon: <HistoryIcon className="h-7 w-7" strokeWidth={1.3} /> },
-];
-
-function Features() {
+function Faq({ tab, setTab }: { tab: FaqTab; setTab: (t: FaqTab) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const tabs: { id: FaqTab; key: Key }[] = [
+    { id: "families", key: "landing.nav.families" },
+    { id: "clinics", key: "landing.nav.clinics" },
+  ];
+  const tabRefs = useRef<Record<FaqTab, HTMLButtonElement | null>>({ families: null, clinics: null });
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const next: FaqTab = tab === "families" ? "clinics" : "families";
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
   return (
-    <section className="pb-24 lg:pb-36" data-scrub="enter">
-      <div className="wrap">
-        <ul className="features m-0 list-none p-0">
-          {FEATURES.map((f, i) => (
-            <li key={f.title} className={`feature feature-${i + 1} flex items-start gap-4 py-8 md:px-8 md:first:ps-0 md:last:pe-0`}>
-              <span className="mt-0.5 text-charcoal" aria-hidden="true">
-                {f.icon}
-              </span>
-              <div>
-                <h3 className="m-0 text-base font-semibold">{t(f.title)}</h3>
-                <p className="m-0 mt-1 text-sm text-muted">{t(f.body)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export const FAQ_KEYS: [Key, Key][] = [
-  ["landing.faq.q1", "landing.faq.a1"],
-  ["landing.faq.q2", "landing.faq.a2"],
-  ["landing.faq.q3", "landing.faq.a3"],
-  ["landing.faq.q4", "landing.faq.a4"],
-  ["landing.faq.q5", "landing.faq.a5"],
-];
-
-function Faq() {
-  const [open, setOpen] = useState<number | null>(null);
-  return (
-    <section id="faq" className="section">
-      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+    <section id="faq" className="section" aria-labelledby="faq-title">
+      <div className="wrap faq-grid">
         <div>
-          <Headline accent={t("landing.faq.title")} className="text-[clamp(2.5rem,4.4vw,3.5rem)] leading-[1.05]" />
-          <span className="underline-accent mt-5" />
+          <h2 id="faq-title" className="serif section-title italic">
+            {t("landing.faq.title")}
+            <span className="stop">{t("landing.stop")}</span>
+          </h2>
+          <span className="underline-accent" />
         </div>
-        <div className="border-t border-[color:var(--hair)]">
-          {FAQ_KEYS.map(([q, a], i) => {
-            const isOpen = open === i;
-            return (
-              <div key={q} className="border-b border-[color:var(--hair)]">
-                <h3 className="m-0">
-                  <button type="button" className="faq-q" aria-expanded={isOpen} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(isOpen ? null : i)}>
-                    <span>{t(q)}</span>
-                    <span className="faq-icon" aria-hidden="true">
-                      <Plus className="h-4 w-4" strokeWidth={1.6} />
-                    </span>
-                  </button>
-                </h3>
-                <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden={!isOpen}>
-                  <p className="m-0 max-w-[38rem] pb-6 text-base leading-relaxed text-muted">{t(a)}</p>
-                </div>
-              </div>
-            );
-          })}
+        <div>
+          <div className="faq-tabs" role="tablist" aria-labelledby="faq-title" onKeyDown={onKey}>
+            {tabs.map((x) => (
+              <button
+                key={x.id}
+                ref={(el) => void (tabRefs.current[x.id] = el)}
+                type="button"
+                role="tab"
+                id={`faq-tab-${x.id}`}
+                aria-selected={tab === x.id}
+                aria-controls={`faq-panel-${x.id}`}
+                tabIndex={tab === x.id ? 0 : -1}
+                className="faq-tab"
+                onClick={() => setTab(x.id)}
+              >
+                {t(x.key)}
+              </button>
+            ))}
+          </div>
+          {tabs.map((x) => (
+            <div key={x.id} id={`faq-panel-${x.id}`} role="tabpanel" aria-labelledby={`faq-tab-${x.id}`} hidden={tab !== x.id} className="faq-list">
+              {FAQ[x.id].map(([q, a], i) => {
+                const id = `${x.id}-${i}`;
+                const isOpen = open === id;
+                return (
+                  <div key={q} className="faq-row">
+                    <h3 className="m-0">
+                      <button type="button" className="faq-q" aria-expanded={isOpen} aria-controls={`faq-a-${id}`} id={`faq-q-${id}`} onClick={() => setOpen(isOpen ? null : id)}>
+                        <span>{t(q)}</span>
+                        <span className="faq-icon" aria-hidden="true">
+                          <Plus className="h-4 w-4" strokeWidth={1.6} />
+                        </span>
+                      </button>
+                    </h3>
+                    <div id={`faq-a-${id}`} role="region" aria-labelledby={`faq-q-${id}`} hidden={!isOpen}>
+                      <p className="faq-a">{t(a)}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -313,11 +357,13 @@ function Faq() {
 
 function Closing({ onStart }: { onStart: () => void }) {
   return (
-    <section className="section text-center">
-      <div className="wrap flex flex-col items-center">
-        <span className="mb-12 block h-px w-full bg-[color:var(--hair)]" />
-        <Headline plain={t("landing.closing.line")} accent={t("landing.closing.heard")} className="max-w-[16ch] text-[clamp(2.75rem,6vw,5.25rem)] leading-[1.02]" />
-        <button type="button" className="btn btn-primary mt-10" onClick={onStart}>
+    <section className="section closing" aria-labelledby="closing-title">
+      <div className="wrap closing-inner">
+        <h2 id="closing-title" className="serif closing-title italic">
+          {t("landing.closing.line")}
+          <span className="stop">{t("landing.stop")}</span>
+        </h2>
+        <button type="button" className="btn btn-primary" onClick={onStart}>
           {t("landing.cta")}
           <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </button>
@@ -326,23 +372,19 @@ function Closing({ onStart }: { onStart: () => void }) {
   );
 }
 
-function Footer() {
+function Footer({ go }: { go: (e: MouseEvent<HTMLAnchorElement>, n: (typeof NAV)[number]) => void }) {
   return (
-    <footer className="wrap">
-      <div className="flex flex-col gap-5 border-t border-[color:var(--hair)] py-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
-        <span className="logo text-2xl" dir="ltr">
-          heed<span className="stop">.</span>
-        </span>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label={t("landing.navLabel")}>
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`} onClick={(e) => jump(e, n.id)} className="text-muted no-underline hover:text-charcoal">
-              {t(n.key)}
-            </a>
-          ))}
+    <footer className="wrap footer">
+      <div className="footer-row">
+        <a href="#product" className="footer-logo" onClick={(e) => go(e, NAV[0])}>
+          <Logo on="paper" />
+        </a>
+        <nav className="footer-links" aria-label={t("landing.footerNav")}>
+          <NavLinks go={go} />
         </nav>
-        <p className="m-0 max-w-sm">{t("landing.footer.note")}</p>
       </div>
-      <div className="pb-6 sm:hidden">
+      <div className="footer-row footer-meta">
+        <p className="m-0">{t("landing.footer.note")}</p>
         <LanguageSelect />
       </div>
     </footer>
@@ -352,21 +394,31 @@ function Footer() {
 export default function Landing() {
   const navigate = useNavigate();
   const root = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<FaqTab>("families");
   useScrub(root);
   const start = () => navigate(SIGNUP_PATH);
+  const go = (e: MouseEvent<HTMLAnchorElement>, n: (typeof NAV)[number]) => {
+    e.preventDefault();
+    if (n.tab) setTab(n.tab);
+    scrollToId(n.target);
+  };
+  // A shared link like /#faq still lands on its section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id && document.getElementById(id)) document.getElementById(id)!.scrollIntoView({ block: "start" });
+  }, []);
   return (
     <div ref={root} className="landing flex-1">
-      <NavBar onStart={start} />
+      <NavBar onStart={start} go={go} />
       <main>
         <Hero onStart={start} />
-        <DarkBand />
-        <Simple />
-        <Features />
         <Story />
-        <Faq />
+        <DarkBand />
+        <Points />
+        <Faq tab={tab} setTab={setTab} />
         <Closing onStart={start} />
       </main>
-      <Footer />
+      <Footer go={go} />
     </div>
   );
 }

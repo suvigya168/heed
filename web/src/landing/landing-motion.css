@@ -1,12 +1,14 @@
 /* ---- Landing motion ----
    Base styles everywhere are the END states. Motion is added only under
    prefers-reduced-motion: no-preference, so reduced motion shows every end
-   state in order with the same copy.
+   state, in order, with the same copy.
 
-   Scrubbed values read --p (0 to 1) from the nearest [data-scrub] section.
+   Scrubbed values read --p (0 to 1) from the nearest [data-scrub] element.
    --p is animated natively (animation-timeline: view()) where supported, and
-   written by one rAF-throttled scroll listener elsewhere (scrub.ts). Only
-   transform, opacity, clip-path and stroke-dashoffset are animated. */
+   written by one rAF-throttled scroll listener elsewhere (scrub.ts). Both give
+   the same numbers. Only transform, opacity, clip-path and stroke-dashoffset are
+   animated. Durations: 150 ms hover and press, 240 ms small changes, 600 to 800 ms
+   timed beats. */
 
 @property --p {
   syntax: "<number>";
@@ -49,12 +51,30 @@
     stroke-dashoffset: 0;
   }
 }
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.35em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing .rise-word {
+  display: inline-block;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero: the line draws in once on load. */
+  /* Hero: the headline words rise in one at a time, 60 ms apart. */
+  .landing .rise-word {
+    animation: landing-rise 640ms var(--ease-out) calc(var(--i) * 60ms + 80ms) backwards;
+  }
+  /* Hero: the line draws itself in once on load. */
   .landing .draw-in {
     stroke-dasharray: 1;
-    animation: landing-draw 1400ms var(--ease-out) 200ms both;
+    animation: landing-draw 1400ms var(--ease-out) 300ms both;
   }
   /* Hero: the line and the card drift slightly with scroll. */
   .landing .hero-drift-line {
@@ -64,54 +84,42 @@
     transform: translate3d(calc(var(--p) * 40px * var(--dir)), calc(var(--p) * -28px), 0) rotate(calc(var(--p) * 3deg * var(--dir)));
   }
 
-  /* Dark band: the two phones rise at different speeds. */
+  /* Dark band: the two phones rise at different speeds, against each other. */
   .landing .band-phone-a {
     transform: translate3d(0, calc((0.5 - var(--p)) * 120px), 0);
   }
   .landing .band-phone-b {
-    transform: translate3d(0, calc((0.5 - var(--p)) * 260px), 0);
+    transform: translate3d(0, calc((0.5 - var(--p)) * 280px), 0);
   }
 
-  /* Three cards arrive one after another. Each reaches its end state by p = 1. */
-  .landing .simple-card {
+  /* Three points: each card rises into place, staggered by 0.1 of the band. */
+  .landing .point {
     --k: clamp(0, calc((var(--p) - var(--d)) / 0.45), 1);
     opacity: var(--k);
     transform: translate3d(0, calc((1 - var(--k)) * 48px), 0);
   }
-  .landing .simple-card-1 {
+  .landing .point-1 {
     --d: 0.2;
   }
-  .landing .simple-card-2 {
+  .landing .point-2 {
     --d: 0.3;
   }
-  .landing .simple-card-3 {
+  .landing .point-3 {
     --d: 0.4;
   }
-  @media (hover: hover) and (min-width: 1024px) {
+  @media (hover: hover) and (pointer: fine) {
     /* the hover lift adds to the arrival transform instead of replacing it */
-    .landing .simple-card.lift:hover {
+    .landing .point.lift:hover {
       transform: translate3d(0, calc((1 - var(--k)) * 48px - 2px), 0);
     }
-  }
-
-  /* Feature items fade in from the side. */
-  .landing .feature {
-    --k: clamp(0, calc((var(--p) - var(--d)) / 0.4), 1);
-    opacity: var(--k);
-    transform: translate3d(calc((1 - var(--k)) * -40px * var(--dir)), 0, 0);
-  }
-  .landing .feature-1 {
-    --d: 0.35;
-  }
-  .landing .feature-2 {
-    --d: 0.45;
-  }
-  .landing .feature-3 {
-    --d: 0.55;
   }
 }
 
 /* Before the first scroll measurement (JS path), show end states rather than a flash of hidden content. */
 .landing:not(.sdt-native):not(.sdt-js) [data-scrub] {
   --p: 1;
+}
+/* ...but the story starts at its beginning. */
+.landing:not(.sdt-native):not(.sdt-js) .story-track {
+  --p: 0;
 }
